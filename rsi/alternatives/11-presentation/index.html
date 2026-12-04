@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The day AI builds its own successor</title>
+<!--
+    A talk on recursive self-improvement for members of Congress, built as one page.
+    Every graphic is made of the same thing as the /rsi animation: small rounded squares, warm when
+    they are AI capability, cool steel when they are people and institutions. The argument runs
+    plan -> mechanism -> evidence -> what it does to oversight -> what Congress can do (visibility,
+    capacity). Every number and quote comes from Severin Field's policy brief or his interview write-up;
+    projections are labelled "if the rate holds", and the hyperbolic curves illustrate the feedback-loop
+    mechanism, not a forecast of when.
+    Keys: arrows / space / page up-down, home / end, f = fullscreen. Click right side = next, left = back.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/x-icon" href="../../../favicon.ico">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#121212}
+body{font-family:'Rubik',system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body.idle{cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;background:#1a1a1a;overflow:hidden}
+#cv{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 75% at 50% 50%,rgba(0,0,0,0) 60%,rgba(0,0,0,.22) 100%)}
+.slide{position:absolute;inset:0;pointer-events:none}
+.b{position:absolute;margin:0}
+.center{text-align:center}
+
+.eyebrow{font-size:26px;font-weight:400;color:#ff6b6b;letter-spacing:.02em}
+h1{font-size:118px;font-weight:500;line-height:1.02;letter-spacing:-.03em;margin:0}
+.h2{font-size:66px;font-weight:500;line-height:1.1;letter-spacing:-.022em;margin:0}
+.h2s{font-size:56px;font-weight:500;line-height:1.1;letter-spacing:-.02em;margin:0}
+.h3{font-size:42px;font-weight:400;line-height:1.25;letter-spacing:-.01em}
+.lead{font-size:34px;font-weight:300;line-height:1.4;color:rgba(255,255,255,.74)}
+.body{font-size:30px;font-weight:300;line-height:1.42;color:rgba(255,255,255,.74)}
+.body2{font-size:28px;font-weight:300;line-height:1.42;color:rgba(255,255,255,.74);margin:8px 0 0}
+.small{font-size:22px;font-weight:400;line-height:1.5;color:rgba(255,255,255,.45)}
+.hint{font-size:20px;color:rgba(255,255,255,.3);letter-spacing:.04em}
+.stat{font-size:190px;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.quote{font-size:78px;font-weight:300;line-height:1.14;letter-spacing:-.02em;margin:0}
+.bigq{font-size:46px;font-weight:300;line-height:1.36;letter-spacing:-.01em;color:rgba(255,255,255,.88)}
+.qi{font-style:italic;font-weight:300}
+.c{color:#ff6b6b}.g{color:#ffd166}.cool{color:#9ab9d4}.w{color:#fff}
+.tag{font-size:24px;font-weight:500;letter-spacing:.02em}
+.ph{font-size:32px;font-weight:500;margin:0 0 8px}
+.ph span{color:rgba(255,255,255,.35);font-weight:400;margin-right:10px}
+.phb{font-size:24px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.74);margin:0}
+.phs{font-size:20px;line-height:1.45;color:rgba(255,255,255,.42);margin:12px 0 0}
+.camp{display:flex;align-items:center;height:50px;font-size:26px;font-weight:300;color:rgba(255,255,255,.78)}
+.sqs{display:inline-flex;gap:6px;width:300px;flex:none}
+.sqs i{display:block;width:21px;height:21px;border-radius:4px}
+.sqs i.in{background:#ff6b6b}.sqs i.hy{background:#c47a5e}.sqs i.pu{background:rgba(255,255,255,.55)}
+.card{position:absolute;width:820px;height:340px;border-radius:20px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);padding:34px 40px}
+.num{font-size:18px;letter-spacing:.14em;color:#9ab9d4;margin-bottom:14px}
+.ct{font-size:36px;font-weight:500;line-height:1.18;width:560px;letter-spacing:-.01em}
+.cb{font-size:23px;font-weight:300;line-height:1.48;color:rgba(255,255,255,.66);margin:14px 0 0}
+.pill{display:inline-block;font-size:30px;font-weight:500;padding:12px 34px;border:1px solid rgba(154,185,212,.4);border-radius:999px;margin:0 12px;letter-spacing:.02em}
+.src{font-size:22px;line-height:1.5;color:rgba(255,255,255,.55);columns:2;column-gap:80px;padding-left:28px}
+.src li{margin:0 0 20px;break-inside:avoid}
+.src a{color:rgba(255,255,255,.55);text-decoration-color:rgba(255,107,107,.4);text-underline-offset:3px;pointer-events:auto}
+
+.r{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .35s ease,transform .35s ease,filter .35s ease}
+.slide.on .r:not([data-s]),.slide.on.st1 .r[data-s="1"],.slide.on.st2 .r[data-s="2"],.slide.on.st3 .r[data-s="3"]{
+  opacity:1;transform:none;filter:none;
+  transition:opacity 1s cubic-bezier(.2,.7,.1,1) calc(var(--d,0)*1s + .12s),transform 1.25s cubic-bezier(.2,.7,.1,1) calc(var(--d,0)*1s + .12s),filter 1s ease calc(var(--d,0)*1s + .12s)}
+
+#count{position:absolute;right:56px;bottom:26px;font-size:18px;letter-spacing:.1em;color:rgba(255,255,255,.3);font-variant-numeric:tabular-nums;pointer-events:none}
+#bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#9ab9d4,#ff6b6b 60%,#ffd166);width:0;transition:width .9s cubic-bezier(.2,.7,.1,1);opacity:.75;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.r{transform:none!important;filter:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="slides"></div>
+  <div class="vig"></div>
+  <div id="count"></div>
+  <div id="bar"></div>
+</div>
+<script>
+(() => {
+'use strict';
+// ------------------------------------------------------------------ utilities
+const W = 1920, H = 1080;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const eout = t => { t = clamp(t); return 1 - (1 - t) ** 3; };
+const einout = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2; };
+const eback = t => { t = clamp(t); const c = 1.6; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+const RAMP = [[0, 74, 60, 62], [0.3, 140, 64, 66], [0.6, 255, 107, 107], [0.85, 255, 209, 102], [1, 255, 244, 220]];
+function heat(h) {
+  h = clamp(h); let i = 1;
+  while (h > RAMP[i][0]) i++;
+  const a = RAMP[i - 1], b = RAMP[i], t = (h - a[0]) / (b[0] - a[0]);
+  return [mix(a[1], b[1], t), mix(a[2], b[2], t), mix(a[3], b[3], t)];
+}
+const COOL = [154, 185, 212], GREY = [150, 150, 156], WHITE = [255, 255, 255], CORAL = [255, 107, 107], GOLD = [255, 209, 102], PAPER = [236, 236, 240];
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a < 0 ? 0 : a})`;
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646); }
+const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+if (!ctx.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+  };
+}
+let SA = 1;                                   // alpha of the scene being drawn (cross-fades)
+const ga = a => { ctx.globalAlpha = SA * a; };
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function sq(x, y, s, c, a = 1, r = .16) {
+  if (s <= .3 || a <= .004) return;
+  ctx.fillStyle = rgba(c, a);
+  if (s > 6) { rr(x - s / 2, y - s / 2, s, s, s * r); ctx.fill(); }
+  else ctx.fillRect(x - s / 2, y - s / 2, s, s);
+}
+function sqo(x, y, s, c, a, lw = 2, r = .16) { if (a <= .004) return; ctx.lineWidth = lw; ctx.strokeStyle = rgba(c, a); rr(x - s / 2, y - s / 2, s, s, s * r); ctx.stroke(); }
+function glow(x, y, R, c, a) {
+  if (a <= .003 || R <= 1) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+  g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+  ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+}
+function label(txt, x, y, o = {}) {
+  const { size = 22, weight = 400, c = WHITE, a = .6, align = 'left', base = 'middle', italic = false } = o;
+  if (a <= .004) return;
+  ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px Rubik, system-ui, sans-serif`;
+  ctx.fillStyle = rgba(c, a); ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(txt, x, y);
+}
+function line(x1, y1, x2, y2, c, a, w = 2, dash) {
+  if (a <= .004) return;
+  ctx.strokeStyle = rgba(c, a); ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+}
+// quadratic hop from a to b, drawn up to progress p; returns the head point
+function hop(x1, y1, x2, y2, lift, p, c, a, w = 2) {
+  const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - lift;
+  const pt = u => [(1 - u) ** 2 * x1 + 2 * (1 - u) * u * cx + u * u * x2, (1 - u) ** 2 * y1 + 2 * (1 - u) * u * cy + u * u * y2];
+  p = clamp(p);
+  if (a > .004 && p > 0) {
+    ctx.strokeStyle = rgba(c, a); ctx.lineWidth = w; ctx.beginPath();
+    for (let j = 0; j <= 24; j++) { const [x, y] = pt(p * j / 24); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  return pt(p);
+}
+
+// ------------------------------------------------------------------ the square pool
+// One shared set of 1,224 squares that morph between formations as slides change.
+const NP = 1224, P = [];
+for (let i = 0; i < NP; i++) P.push({ x: W / 2, y: H / 2, s: 0, a: 0, c: [74, 60, 62], tx: W / 2, ty: H / 2, ts: 0, ta: 0, tc: [74, 60, 62], k: 5, w: 0, bx: 0, by: 0 });
+function setp(i, x, y, s, c, a = 1, o = {}) {
+  const p = P[i];
+  p.tx = x; p.ty = y; p.ts = s; p.tc = c; p.ta = a;
+  if (o.k != null) p.k = o.k;
+  if (o.w != null) p.w = o.w;
+  if (o.from) { const f = o.from; p.x = f[0]; p.y = f[1]; p.s = f[2] ?? 0; p.a = f[3] ?? 0; }
+  if (o.snap) { p.x = x; p.y = y; p.s = s; p.a = a; p.c[0] = c[0]; p.c[1] = c[1]; p.c[2] = c[2]; }
+}
+function park(from = 0) { for (let i = from; i < NP; i++) { const p = P[i]; p.ts = 0; p.ta = 0; p.k = 7; p.w = 0; } }
+function updatePool(dt) {
+  for (const p of P) {
+    if (p.w > 0) { p.w -= dt; continue; }
+    const f = 1 - Math.exp(-dt * p.k);
+    p.x += (p.tx - p.x) * f; p.y += (p.ty - p.y) * f; p.s += (p.ts - p.s) * f; p.a += (p.ta - p.a) * f;
+    const c = p.c, t = p.tc;
+    c[0] += (t[0] - c[0]) * f; c[1] += (t[1] - c[1]) * f; c[2] += (t[2] - c[2]) * f;
+  }
+}
+function drawPool() { for (const p of P) if (p.a > .01 && p.s > .4) sq(p.x, p.y, p.s, p.c, p.a); }
+
+// ------------------------------------------------------------------ the hyperbolic colony (the /rsi squares, on a hyperbolic clock)
+class Colony {
+  constructor(o) {
+    Object.assign(this, { N: 32, HOLD: .6, GROW: 8, SETTLE: .45, FUSE: .7, COOL: 1.7, CURVE: .62, FILL: .86, ROUND: .16 }, o);
+    this.M = this.N * this.N;
+    this.LOOP = this.HOLD + this.GROW + this.SETTLE + this.FUSE + this.COOL;
+    this.reset();
+  }
+  birth(n) { return this.HOLD + this.GROW * (1 - Math.pow(n + 1, -this.CURVE)) / (1 - Math.pow(this.M, -this.CURVE)); }
+  reset(t = 0) { this.time = t; this.plan(); }
+  plan() {
+    const N = this.N, mid = N / 2 - Math.round(Math.random()), taken = new Set(), open = [];
+    this.cells = [];
+    const add = (x, y, parent) => {
+      const n = this.cells.length, start = n ? this.birth(n) : -9, left = clamp((start - this.HOLD) / this.GROW);
+      const cell = { x, y, parent, u: Math.log2(n + 1) / Math.log2(this.M), start, span: .12 + 1.1 * Math.pow(1 - left, 1.3) };
+      this.cells.push(cell); taken.add(y * N + x);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = x + dx, b = y + dy;
+        if (a >= 0 && b >= 0 && a < N && b < N) open.push([a, b, cell]);
+      }
+    };
+    add(mid, mid, null);
+    while (open.length) {
+      const k = Math.floor(Math.random() * open.length), [x, y, parent] = open[k];
+      open[k] = open[open.length - 1]; open.pop();
+      if (!taken.has(y * N + x)) add(x, y, parent);
+    }
+    this.cam = { x: mid + .5, y: mid + .5, span: 1 };
+  }
+  step(dt) { this.time += dt; if (this.time >= this.LOOP) { this.time -= this.LOOP; this.plan(); } }
+  // draws into a size x size box centred on (cx, cy)
+  draw(cx, cy, size, dt, glowK = .35) {
+    const { N, FILL, ROUND } = this, end = this.HOLD + this.GROW + this.SETTLE;
+    const fuse = ease((this.time - end) / this.FUSE), cool = ease((this.time - end - this.FUSE) / this.COOL);
+    const ox0 = cx - size / 2, oy0 = cy - size / 2;
+    if (fuse === 1) {
+      const s = size * FILL;
+      glow(cx, cy, size * .62, heat(1 - cool), glowK * Math.pow(1 - cool, 2));
+      sq(cx, cy, s, heat(1 - cool), 1, ROUND);
+      return 1 - cool;
+    }
+    let x0 = N, y0 = N, x1 = 0, y1 = 0, live = 0;
+    for (const c of this.cells) {
+      if (c.start > this.time) break;
+      live++;
+      c.t = clamp((this.time - c.start) / c.span);
+      const e = ease(c.t);
+      c.px = c.parent ? mix(c.parent.px, c.x, e) : c.x;
+      c.py = c.parent ? mix(c.parent.py, c.y, e) : c.y;
+      x0 = Math.min(x0, c.px); x1 = Math.max(x1, c.px + 1);
+      y0 = Math.min(y0, c.py); y1 = Math.max(y1, c.py + 1);
+    }
+    const ht = Math.log2(live) / Math.log2(this.M), cam = this.cam;
+    const follow = 1 - Math.exp(-dt * 7);
+    cam.x = mix(cam.x, (x0 + x1) / 2, follow);
+    cam.y = mix(cam.y, (y0 + y1) / 2, follow);
+    const need = 2 * Math.max(x1 - cam.x, cam.x - x0, y1 - cam.y, cam.y - y0);
+    cam.span = Math.max(need, mix(cam.span, need, follow));
+    const unit = size / cam.span * mix(1, FILL, fuse);
+    const ox = ox0 + size / 2 - cam.x * unit, oy = oy0 + size / 2 - cam.y * unit;
+    const s = unit * mix(FILL, 1, fuse) + fuse, r = unit * ROUND * (1 - fuse);
+    const hh = mix(ht, 1, fuse);
+    glow(cx, cy, size * .62, heat(hh), glowK * Math.pow(hh, 6));
+    ctx.save();
+    if (fuse > 0) { rr(ox, oy, N * unit, N * unit, size * ROUND * fuse); ctx.clip(); }
+    for (let i = live - 1; i >= 0; i--) {
+      const c = this.cells[i];
+      const x = ox + (c.px + .5) * unit, y = oy + (c.py + .5) * unit;
+      const col = rgba(heat(mix(ht * (.7 + .3 * c.u), 1, fuse)));
+      ctx.fillStyle = col;
+      if (c.parent && c.t < .8) {
+        ctx.strokeStyle = col; ctx.lineWidth = s * (1 - Math.pow(c.t / .8, 2));
+        ctx.beginPath(); ctx.moveTo(ox + (c.parent.px + .5) * unit, oy + (c.parent.py + .5) * unit); ctx.lineTo(x, y); ctx.stroke();
+      }
+      if (s > 2.5) { rr(x - s / 2, y - s / 2, s, s, r); ctx.fill(); } else ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    ctx.restore();
+    return hh;
+  }
+}
+
+// ------------------------------------------------------------------ slides
+const scenes = [
+
+// 1 ---------------------------------------------------------------- title
+{
+  html: `
+  <div class="b r center eyebrow" style="left:0;top:452px;width:1920px;--d:.35">recursive self-improvement</div>
+  <h1 class="b r center" style="left:0;top:500px;width:1920px;--d:.5">The day AI builds<br>its own successor</h1>
+  <p class="b r center lead" style="left:260px;top:770px;width:1400px;--d:.8">What 25 researchers at the frontier of AI told me, and what Congress can do</p>
+  <p class="b r center small" style="left:0;top:872px;width:1920px;--d:1">Severin Field &nbsp;·&nbsp; Visiting Fellow, Institute for AI Policy and Strategy &nbsp;·&nbsp; views are my own</p>
+  <p class="b r center hint" style="left:0;top:990px;width:1920px;--d:2.4">→ &nbsp;to begin</p>`,
+  draw(t) {
+    const cx = 960, cy = 290, b = .5 + .5 * Math.sin(t * 1.15), k = eout(t / 1.6);
+    glow(cx, cy, 360, heat(.6), (.07 + .05 * b) * k);
+    for (let j = 0; j < 3; j++) {
+      const ph = (t / 4.2 + j / 3) % 1, s = 112 + ph * 640;
+      sqo(cx, cy, s, heat(.62), (1 - ph) ** 2.6 * .2 * k);
+    }
+    sq(cx, cy, 112 * eback(t / 1.1), heat(.5 + .07 * b));
+  }
+},
+
+// 2 ---------------------------------------------------------------- the flywheel
+{
+  steps: 1,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:100px">the flywheel</div>
+  <h2 class="b r h2" style="left:120px;top:146px;width:1700px;--d:.15">Until now, people improved every technology.</h2>
+  <h2 class="b r h2 c" data-s="1" style="left:120px;top:226px;width:1700px">This one is being built to improve itself.</h2>
+  <div class="b r small" style="left:120px;top:432px;--d:.4">until now: people improve the tool</div>
+  <div class="b r small" data-s="1" style="left:120px;top:692px;--d:.15">automated AI research: the tool improves the tool</div>
+  <p class="b r small" data-s="1" style="left:120px;top:956px;width:1560px;--d:.8">The flywheel argument: improvements in AI capability directly improve the tool used to make further improvements, which isn’t true of other technologies.</p>`,
+  init() {
+    const G = []; let x = 360, tb = .7, d = 1.15, s = 30;
+    for (let k = 0; k < 30; k++) {
+      G.push({ x, t: tb, s, h: Math.min(1, .25 + k * .075), d });
+      const s2 = Math.min(150, s * 1.3);
+      x = x + s / 2 + 30 + s2 / 2; tb += d; d *= .7; s = s2;
+      if (x - s / 2 > 1960) break;
+    }
+    this.G = G;
+  },
+  enter() { this.t0 = 0; this.vb = this.s >= 1 ? 1 : 0; },
+  onStep(s, ps) { if (s > ps) this.t0 = this.t; },
+  draw(t, dt) {
+    const c = Math.max(0, t - this.t0) % 13, fade = 1 - ease((c - 12.1) / .9);
+    this.vb += ((this.s >= 1 ? 1 : 0) - this.vb) * (1 - Math.exp(-dt * 4));
+    // row A: people make each version
+    const hx = 190, hy = 560;
+    sq(hx, hy, 56, COOL, .95);
+    label('people', hx, hy + 52, { size: 19, align: 'center', a: .4 });
+    for (let i = 0; i < 9; i++) {
+      const x = 380 + i * 172, born = .7 + i * 1.15, p = (c - (born - .6)) / .6;
+      if (p <= 0) continue;
+      const [ax, ay] = hop(hx + 20, hy - 26, x, hy - 22, 70 + i * 6, p, COOL, (p < 1 ? .55 : .1) * fade, 2);
+      if (p < 1) sq(ax, ay, 9, COOL, fade);
+      const q = (c - born) / .45;
+      if (q > 0) sq(x, hy, (30 + i * 3) * eback(q), heat(.26 + i * .025 + .4 * (1 - clamp(q))), fade);
+    }
+    // row B: each version makes the next, faster
+    const vb = this.vb * fade;
+    if (vb > .01) {
+      const by = 820, G = this.G;
+      for (let k = 0; k < G.length; k++) {
+        const g = G[k];
+        if (k > 0) {
+          const pr = G[k - 1], win = Math.min(.5, pr.d * .8), p = (c - (g.t - win)) / win;
+          if (p > 0) {
+            const [ax, ay] = hop(pr.x, by - pr.s / 2, g.x, by - g.s / 2, 40 + g.s * .25, p, heat(g.h), (p < 1 ? .7 : .18) * vb, 2);
+            if (p < 1) sq(ax, ay, 10, heat(Math.min(1, g.h + .2)), vb);
+          }
+        }
+        const q = (c - g.t) / .4;
+        if (q > 0) {
+          if (g.h > .6) glow(g.x, by, g.s * 1.3, heat(g.h), .18 * vb);
+          sq(g.x, by, g.s * eback(q), heat(Math.min(1, g.h + .35 * (1 - clamp(q)))), vb);
+        }
+      }
+    }
+  }
+},
+
+// 3 ---------------------------------------------------------------- the stated plan
+{
+  steps: 1,
+  html: `
+  <div class="b r eyebrow" style="left:140px;top:112px">the stated plan</div>
+  <p class="b r lead" style="left:140px;top:166px;width:980px;--d:.15">Dario Amodei, CEO of Anthropic: make models “good at coding and good at AI research,” then use them</p>
+  <blockquote class="b r quote" style="left:140px;top:300px;width:1000px;--d:.5">“to produce the next generation of models&#8202;.&#8202;.&#8202;. to create a <span class="c">loop</span>.”</blockquote>
+  <p class="b r body" data-s="1" style="left:140px;top:640px;width:960px">Sam Altman’s stated plan for OpenAI: an automated AI researcher that increasingly automates research itself.</p>
+  <p class="b r body" data-s="1" style="left:140px;top:770px;width:960px;--d:.2">OpenAI chief scientist Jakub Pachocki: one of OpenAI’s main priorities is to “automate scientific discovery.”</p>
+  <p class="b r h3 g" data-s="1" style="left:140px;top:912px;width:1400px;--d:.5">An official plan at Anthropic and OpenAI. They say this plainly.</p>`,
+  frame(t) {
+    const cx = 1500, cy = 540, R = 360;
+    for (let j = 0; j < 14; j++) {
+      const a = -Math.PI / 2 + j * Math.PI * 2 / 14 + .14 * t + .004 * t * t;
+      const vis = eout((t - .8 - j * .07) / .6);
+      setp(j, cx + R * Math.cos(a), cy + R * Math.sin(a), 16 + (j % 3) * 5, heat(.38 + .035 * j), .9 * vis, { k: 9 });
+    }
+  },
+  draw(t) {
+    const cx = 1500, cy = 540, R = 360, p = eout((t - .3) / 2.4);
+    glow(cx, cy, R * 1.25, CORAL, .05 * p);
+    ctx.lineWidth = 2; ctx.strokeStyle = rgba(CORAL, .22);
+    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
+    ctx.strokeStyle = rgba(WHITE, .05); ctx.beginPath(); ctx.arc(cx, cy, R - 40, 0, Math.PI * 2); ctx.stroke();
+  }
+},
+
+// 4 ---------------------------------------------------------------- the loop
+{
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:150px">recursive self-improvement</div>
+  <h2 class="b r h2" style="left:120px;top:196px;width:700px;--d:.15">AI good enough at AI research to build its own successor.</h2>
+  <p class="b r body" style="left:120px;top:500px;width:660px;--d:.4">An AI system good enough at AI development that it can design the next, more powerful version of itself, and so on.</p>
+  <p class="b r body c" style="left:120px;top:700px;width:660px;--d:.8">Each generation helps build the next one faster.</p>`,
+  init() {
+    const L = []; let a = 0;
+    for (let k = 0; k < 18; k++) { const d = 3 * Math.pow(.76, k); L.push([a, d]); a += d; }
+    this.L = L; this.total = a; this.cyc = a + 3.4;
+  },
+  enter() { this.lastK = -1; this.flash = -9; },
+  draw(t) {
+    const cx = 1370, cy = 540, R = 290, L = this.L, c = Math.max(0, t - .6) % this.cyc;
+    let k = L.length, f = 0;
+    if (c < this.total) { k = 0; while (k < L.length - 1 && c >= L[k][0] + L[k][1]) k++; f = (c - L[k][0]) / L[k][1]; }
+    const blaze = c >= this.total ? c - this.total : -1;
+    const fade = blaze > 2.1 ? 1 - ease((blaze - 2.1) / 1.2) : 1;
+    const h = blaze >= 0 ? 1 : Math.min(1, (k + f) / L.length);
+    if (k !== this.lastK) { if (k > this.lastK && blaze < 0) this.flash = t; this.lastK = k; }
+    const ap = eout(t / 1);
+    ctx.lineWidth = 2; ctx.strokeStyle = rgba(WHITE, .08 * ap);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    glow(cx, cy, R * 1.55, heat(h), .2 * h * h * fade);
+    ctx.lineWidth = 2 + 8 * h * h; ctx.strokeStyle = rgba(heat(.3 + .7 * h), (.05 + .75 * h * h) * fade * ap);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    if (blaze < 0) {
+      const th = -Math.PI / 2 + 2 * Math.PI * f, w = 2 * Math.PI / L[k][1], tail = Math.min(Math.PI * 1.95, .45 + w * .24);
+      for (let j = 0; j < 30; j++) {
+        const a0 = th - tail * j / 30, a1 = th - tail * (j + 1) / 30, al = (1 - j / 30) ** 1.5;
+        ctx.strokeStyle = rgba(heat(.55 + .45 * h), al * .85 * ap); ctx.lineWidth = (5 + 7 * h) * (1 - j / 30) + 1;
+        ctx.beginPath(); ctx.arc(cx, cy, R, a1, a0); ctx.stroke();
+      }
+      const hx = cx + R * Math.cos(th), hy = cy + R * Math.sin(th);
+      glow(hx, hy, 70, heat(.85), .5 * ap);
+      sq(hx, hy, 22, heat(.92), ap);
+    }
+    const nodes = [[-90, 'model'], [30, 'does AI research'], [150, 'builds its successor']];
+    for (const [deg, txt] of nodes) {
+      const a = deg * Math.PI / 180;
+      sq(cx + R * Math.cos(a), cy + R * Math.sin(a), 16, WHITE, .6 * ap * fade);
+      label(txt, cx + (R + 40) * Math.cos(a), cy + (R + 40) * Math.sin(a) - (deg === -90 ? 6 : 0), { size: 24, a: .6 * ap, align: deg === -90 ? 'center' : deg === 30 ? 'left' : 'right' });
+    }
+    const fl = t - this.flash;
+    if (fl < .8) sqo(cx, cy - R, 16 + fl * 150, heat(.85), (1 - fl / .8) * .6, 2);
+    const gen = blaze < 0 ? k + 1 : L.length + 1 + Math.floor(blaze * 30);
+    const gs = 40 + 130 * h;
+    glow(cx, cy, gs * 1.5, heat(h), .22 * h * fade);
+    sq(cx, cy, gs * ap, heat(.15 + .85 * h), fade);
+    label('generation ' + gen, cx, cy + 128, { size: 24, align: 'center', a: .55 * fade * ap });
+  }
+},
+
+// 5 ---------------------------------------------------------------- the interviews: 20 of 25
+{
+  steps: 2,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:150px">the interviews</div>
+  <h2 class="b r h2" style="left:120px;top:196px;width:1000px;--d:.15">I interviewed 25 research scientists at the frontier.</h2>
+  <p class="b r small" style="left:120px;top:356px;width:1000px;--d:.35">OpenAI · Anthropic · Google DeepMind · Meta · Princeton · UC Berkeley · Stanford</p>
+  <div class="b r stat g" data-s="1" style="left:110px;top:430px">20 of 25</div>
+  <p class="b r lead" data-s="1" style="left:120px;top:630px;width:940px;--d:.2">named automating AI R&amp;D among the most severe and urgent risks.</p>
+  <p class="b r h3 c" data-s="2" style="left:120px;top:790px;width:1020px">AI capabilities could improve much faster than our ability to oversee, steer, or govern them.</p>`,
+  SK: new Set([3, 9, 12, 16, 22]),
+  enter(s) { this.apply(s, true); },
+  onStep(s) { this.apply(s, false); },
+  apply(s, first) {
+    let ord = 0;
+    for (let i = 0; i < 25; i++) {
+      const r = Math.floor(i / 5), c = i % 5, x = 1460 + (c - 2) * 112, y = 560 + (r - 2) * 112;
+      const hot = s >= 1 && !this.SK.has(i);
+      setp(i, x, y, 78, hot ? heat(.56 + .12 * hash(i)) : s >= 1 ? GREY : PAPER, hot ? 1 : s >= 1 ? .22 : .5,
+        { k: first ? 6 : 4, w: first ? .3 + i * .045 : hot ? (ord++) * .045 : 0 });
+    }
+  },
+  draw(t) {
+    if (this.s >= 1) glow(1460, 560, 460, CORAL, .09 * eout((t - this.ts) / 1.5) + (this.s >= 2 ? .03 * Math.sin(t * 2) : 0));
+    if (this.s >= 2) for (let i = 0; i < 25; i++) {
+      if (this.SK.has(i)) continue;
+      const r = Math.floor(i / 5), c = i % 5, ph = (t * .7 + hash(i)) % 1;
+      sqo(1460 + (c - 2) * 112, 560 + (r - 2) * 112, 78 + ph * 40, CORAL, (1 - ph) ** 2 * .25, 1.5);
+    }
+  }
+},
+
+// 6 ---------------------------------------------------------------- the task horizon
+{
+  steps: 2,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:110px">the measure researchers named most</div>
+  <h2 class="b r h2" style="left:120px;top:156px;width:720px;--d:.15">How long can AI work on its own?</h2>
+  <p class="b r body" style="left:120px;top:332px;width:700px;--d:.35">METR’s task horizon: AI systems can now autonomously handle software engineering tasks that take a skilled human around <span class="g">4 hours</span>.</p>
+  <p class="b r body" data-s="1" style="left:120px;top:520px;width:700px">The horizon doubles roughly every 7 months. If this rate holds: <span class="g">~1 month</span> of skilled engineer labor by 2030,</p>
+  <p class="b r body" data-s="2" style="left:120px;top:652px;width:700px"><span class="g">~1 year</span> a year later.</p>
+  <p class="b r small" style="left:120px;top:1000px;width:740px;--d:.8">one square = one hour of a skilled engineer’s work</p>`,
+  seq: [[4], [8, 16, 32, 64, 128, 173], [346, 692, 1384, 2080]],
+  durs: [[0], [.9, .9, .9, .9, .9, 1.1], [.9, .7, .55, .45]],
+  enter(s) { this.cell = null; this.x0 = null; this.reset(s); },
+  onStep(s, ps) { if (s > ps) this.schedule(s, this.t); else { this.reset(s); } },
+  reset(s) {
+    this.born = new Float32Array(2080).fill(1e9); this.src = new Int32Array(2080); this.n = 0; this.events = [];
+    if (s === 0) { this.add(4, .5); return; }
+    for (let k = 0; k <= s; k++) for (const n of this.seq[k]) this.add(n, -50);
+  },
+  add(n, at) {
+    const prev = this.n, span = Math.min(.35, .05 * (n - prev));
+    for (let i = prev; i < n; i++) { this.born[i] = at + (n - prev > 1 ? (i - prev) / (n - prev) * span : 0); this.src[i] = prev ? (i - prev) % prev : i; }
+    this.n = n; this.events.push([at, n]);
+  },
+  schedule(s, t) { let at = t + .3; this.seq[s].forEach((n, j) => { this.add(n, at); at += this.durs[s][j]; }); },
+  draw(t, dt) {
+    let n = 0, nat = 0;
+    for (const [at, m] of this.events) if (t >= at) { n = m; nat = at; }
+    n = Math.max(n, 1);
+    const cols = 40, GW = 680, gx = 900, rows = Math.ceil(n / cols);
+    const cellT = n <= cols ? Math.min(110, GW / Math.max(n, 4)) : 17;
+    const x0T = gx + (GW - Math.min(n, cols) * cellT) / 2, y0T = Math.max(108, 540 - rows * cellT / 2);
+    const f = 1 - Math.exp(-dt * 3.2);
+    if (this.cell == null) { this.cell = cellT; this.x0 = x0T; this.y0 = y0T; }
+    this.cell += (cellT - this.cell) * f; this.x0 += (x0T - this.x0) * f; this.y0 += (y0T - this.y0) * f;
+    const cell = this.cell, x0 = this.x0, y0 = this.y0;
+    const pos = i => [x0 + (i % cols) * cell + cell / 2, y0 + Math.floor(i / cols) * cell + cell / 2];
+    for (let i = 0; i < this.n; i++) {
+      if (t < this.born[i]) continue;
+      const p = clamp((t - this.born[i]) / .6), [tx, ty] = pos(i);
+      const sI = this.src[i], [sx, sy] = pos(sI), e = eout(p);
+      const s = cell * .8 * (sI === i ? eback(p) : 1);
+      const col = i < 4 ? heat(.86) : heat(.46 + .2 * Math.log2(i + 1) / 11 + .07 * hash(i) + .4 * (1 - p));
+      sq(mix(sx, tx, e), mix(sy, ty, e), s, col, 1, .16);
+    }
+    if (n <= 64) label('today: ~4 hours', x0, y0 - 26, { size: 20, a: .5 * clamp(1.5 - n / 40), c: GOLD });
+    const bx = gx + GW + 24;
+    const bracket = (rowsSpan, a, big, small) => {
+      const ya = y0, yb = y0 + rowsSpan * cell;
+      line(bx, ya, bx, yb, GOLD, .7 * a, 2); line(bx - 8, ya, bx, ya, GOLD, .7 * a, 2); line(bx - 8, yb, bx, yb, GOLD, .7 * a, 2);
+      const ym = (ya + yb) / 2;
+      label(big, bx + 20, ym - 14, { size: 30, weight: 500, c: GOLD, a });
+      label(small, bx + 20, ym + 18, { size: 19, a: .55 * a });
+    };
+    if (n >= 173) {
+      const at = this.events.find(e => e[1] === 173)[0];
+      bracket(173 / cols, eout((t - at) / .8), '~1 month', 'by 2030, if the rate holds');
+    }
+    if (n >= 2080) {
+      const at = this.events.find(e => e[1] === 2080)[0], a = eout((t - at - .3) / .8);
+      const ya = y0 + 5 * cell, yb = y0 + 52 * cell, ym = (ya + yb) / 2;
+      line(bx, ya, bx, yb, GOLD, .7 * a, 2); line(bx - 8, yb, bx, yb, GOLD, .7 * a, 2);
+      label('~1 year', bx + 20, ym - 14, { size: 30, weight: 500, c: GOLD, a });
+      label('a year later', bx + 20, ym + 18, { size: 19, a: .55 * a });
+    }
+    const lab = n >= 2080 ? '~1 year' : n >= 1384 ? '~8 months' : n >= 692 ? '~4 months' : n >= 346 ? '~2 months' : n >= 173 ? '~1 month' : '~' + n + ' hours';
+    const pop = 1 + .06 * (1 - eout((t - nat) / .35));
+    label('task horizon', 120, 818, { size: 22, a: .45 * eout(t) });
+    ctx.save(); ctx.translate(116, 905); ctx.scale(pop, pop);
+    label(lab, 0, 0, { size: 104, weight: 500, c: GOLD, a: eout(t - .3) });
+    ctx.restore();
+  }
+},
+
+// 7 ---------------------------------------------------------------- exponential vs hyperbolic
+{
+  html: `
+  <div class="b r eyebrow" style="left:1330px;top:150px">the shape of the curve</div>
+  <h2 class="b r h2s" style="left:1330px;top:196px;width:520px;--d:.15">A steady pace, or a loop that speeds itself up</h2>
+  <p class="b r body" style="left:1330px;top:420px;width:500px;--d:.4"><span class="w">Exponential:</span> every doubling takes the same time.</p>
+  <p class="b r body" style="left:1330px;top:540px;width:500px;--d:3.4"><span class="c">Recursive:</span> each generation helps build the next one faster, so the doubling time itself shrinks.</p>
+  <p class="b r small" style="left:1330px;top:860px;width:500px;--d:6.5">An illustration of the feedback-loop mechanism, not a forecast of when. Interviewees disagreed on timelines.</p>`,
+  draw(t) {
+    const X0 = 150, X1 = 1160, Y0 = 760, Y1 = 150, TM = 1.1, VM = 20;
+    const X = u => X0 + u / TM * (X1 - X0), Y = v => Y0 - Math.min(v, VM * 1.3) / VM * (Y0 - Y1);
+    const fe = u => Math.exp(2.6 * u), fh = u => 1 / (1 - u);
+    const th = TM * clamp((t - .9) / 7.4), ap = eout(t / .8);
+    line(X0, Y0, X1 + 30, Y0, WHITE, .25 * ap); line(X0, Y0, X0, Y1 - 40, WHITE, .25 * ap);
+    label('time', X1 + 30, Y0 + 26, { size: 20, a: .4 * ap, align: 'right' });
+    ctx.save(); ctx.translate(X0 - 26, Y1 - 40); ctx.rotate(-Math.PI / 2); label('capability', 0, 0, { size: 20, a: .4 * ap, align: 'right' }); ctx.restore();
+    const hmax = 1 - 1 / (VM * 1.3);
+    // asymptote
+    const asA = ease((th - .86) / .1);
+    line(X(1), Y0, X(1), Y1 - 40, CORAL, .4 * asA, 2, [6, 8]);
+    label('the doublings pile up here', X(1), Y1 - 62, { size: 20, a: .8 * asA, c: CORAL, align: 'center' });
+    ctx.save(); ctx.beginPath(); ctx.rect(X0 - 10, Y1 - 40, X1 - X0 + 200, Y0 - Y1 + 50); ctx.clip();
+    ctx.beginPath();
+    for (let u = 0; u <= th; u += .004) { const x = X(u), y = Y(fe(u)); u ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = rgba(WHITE, .62); ctx.lineWidth = 3; ctx.stroke();
+    let pu = 0; const he = Math.min(th, hmax);
+    for (let u = .004; u <= he + 1e-9; u += .004) {
+      const v = fh(u);
+      ctx.strokeStyle = rgba(heat(.45 + .55 * clamp(Math.log(v) / Math.log(VM)))); ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(X(pu), Y(fh(pu))); ctx.lineTo(X(u), Y(v)); ctx.stroke(); pu = u;
+    }
+    ctx.restore();
+    if (th > 0 && th < hmax) glow(X(th), Y(fh(th)), 60, heat(.9), .5);
+    if (th >= hmax) {
+      const k = ease((th - hmax) / .05), pulse = .5 + .5 * Math.sin(t * 3);
+      glow(X(1), Y1 - 40, 200, GOLD, (.35 + .1 * pulse) * k);
+      const g = ctx.createLinearGradient(0, Y1 - 40, 0, Y0);
+      g.addColorStop(0, rgba(GOLD, .55 * k)); g.addColorStop(1, rgba(GOLD, 0));
+      ctx.fillStyle = g; ctx.fillRect(X(1) - 3, Y1 - 40, 6, Y0 - Y1 + 40);
+    }
+    if (th > 0) glow(X(th), Y(fe(th)), 30, WHITE, .2);
+    // doublings
+    const R1 = 836, R2 = 922;
+    label('doublings, exponential', X0, R1 - 30, { size: 18, a: .45 * ap });
+    label('doublings, recursive', X0, R2 - 30, { size: 18, a: .7 * ap, c: CORAL });
+    line(X0, R1, X(TM), R1, WHITE, .07 * ap, 1); line(X0, R2, X(TM), R2, WHITE, .07 * ap, 1);
+    for (let n = 1; n <= 4; n++) {
+      const u = n * Math.LN2 / 2.6; if (u > TM || th < u) continue;
+      const q = eback((th - u) / .04);
+      sq(X(u), Y(fe(u)), 12 * q, WHITE, .85); sq(X(u), R1, 14 * q, WHITE, .75);
+    }
+    for (let n = 1; n < 16; n++) {
+      const u = 1 - Math.pow(2, -n); if (th < u) break;
+      const gap = X(1 - Math.pow(2, -n - 1)) - X(u), s = Math.max(1.5, Math.min(14, gap * .75)), q = eback((th - u) / .03);
+      if (fh(u) < VM * 1.2) sq(X(u), Y(fh(u)), 12 * q, heat(.6 + .03 * n), 1);
+      sq(X(u), R2, s * q, heat(.6 + .025 * n), 1);
+    }
+    if (th > .995) { const a = ease((th - .995) / .03); ctx.fillStyle = rgba(GOLD, a); ctx.fillRect(X(1 - Math.pow(2, -15)), R2 - 7, X(1) - X(1 - Math.pow(2, -15)) + 2, 14); glow(X(1), R2, 40, GOLD, .4 * a); }
+    if (th > 1.06) label('exponential', X(TM) + 12, Y(fe(TM)), { size: 22, a: .65 * ease((th - 1.06) / .04) });
+    if (th > .95) label('recursive', X(.95) - 18, Y(19), { size: 22, a: ease((th - .95) / .05), c: CORAL, align: 'right' });
+  }
+},
+
+// 8 ---------------------------------------------------------------- what it feels like
+{
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:110px">what that feels like</div>
+  <p class="b r small center" style="left:0;top:1000px;width:1920px;--d:1">one square, splitting, and every split comes faster than the last</p>`,
+  init() { this.col = new Colony({}); },
+  enter() { this.col.reset(); },
+  draw(t, dt) { this.col.step(dt); this.col.draw(960, 515, 860, dt, .38); }
+},
+
+// 9 ---------------------------------------------------------------- the three phases
+{
+  steps: 3,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:96px">what comes next</div>
+  <h2 class="b r h2s" style="left:120px;top:140px;width:1600px;--d:.15">The path researchers described</h2>
+  <p class="b r small" style="left:120px;top:214px;width:1500px;--d:.3">Little consensus on timelines, but a consistent story about the sequence.</p>
+  <div class="b r" style="left:140px;top:650px;width:480px;--d:.4"><div class="ph"><span>1</span>research speedup tool</div><p class="phb">Coding assistants that still need human oversight.</p><p class="phs">Anthropic reports its engineers write 8× as many lines of code, while noting this likely doesn’t yet mean 8× productivity.</p></div>
+  <div class="b r" data-s="1" style="left:720px;top:650px;width:480px"><div class="ph"><span>2</span>collaborator</div><p class="phb">AI meaningfully contributes to research. Humans guide high-level goals; AI makes design decisions and poses new problems.</p></div>
+  <div class="b r" data-s="2" style="left:1300px;top:650px;width:500px"><div class="ph c"><span>3</span>full automation</div><p class="phb">AI runs complete research cycles on its own. Human oversight becomes a bottleneck: <span class="qi w">“removing human guidance, suggestions or oversight <em>improves</em> the results.”</span></p></div>
+  <p class="b r center" data-s="3" style="left:160px;top:968px;width:1600px;font-size:27px;font-weight:400;color:#ff6b6b">After this, predictions diverge. But many in both camps expect systems improving themselves faster than anyone can evaluate.</p>`,
+  enter(s) { this.v = [0, 1, 2, 3].map(k => s >= k ? 1 : 0); this.tp = null; },
+  draw(t, dt) {
+    const s = this.s, f = 1 - Math.exp(-dt * 3.5), xs = [380, 960, 1550], cy = 400, TY = 600;
+    for (let k = 0; k < 4; k++) this.v[k] += ((s >= k ? 1 : 0) - this.v[k]) * f;
+    const ap = eout(t / .8);
+    // track
+    const tx = xs[Math.min(s, 2)];
+    if (this.tp == null) this.tp = 140;
+    this.tp += (tx - this.tp) * (1 - Math.exp(-dt * 2.5));
+    line(140, TY, 1780, TY, WHITE, .07 * ap, 2);
+    const g = ctx.createLinearGradient(140, 0, 1780, 0);
+    g.addColorStop(0, rgba(COOL, .8)); g.addColorStop(.55, rgba(CORAL, .9)); g.addColorStop(1, rgba(GOLD, 1));
+    ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.globalAlpha = SA * ap;
+    ctx.beginPath(); ctx.moveTo(140, TY); ctx.lineTo(this.tp, TY); ctx.stroke(); ga(1);
+    xs.forEach((x, k) => sq(x, TY, 14, s >= k ? heat(.4 + .25 * k) : GREY, (s >= k ? 1 : .3) * ap));
+    // 1: assistant, reviewed by a person
+    let A = this.v[0] * ap;
+    if (A > .01) {
+      const cx = xs[0], hx = cx - 80, ax = cx + 80, ph = t % 2.6;
+      line(hx, cy, ax, cy, WHITE, .12 * A, 2);
+      let bx;
+      if (ph < 1) bx = mix(ax, hx, einout(ph)); else if (ph < 1.5) bx = hx; else bx = mix(hx, ax, einout((ph - 1.5) / 1.1));
+      sq(hx, cy, 88, COOL, .95 * A); sq(ax, cy, 46, heat(.5), A);
+      if (ph >= 1 && ph < 1.5) sqo(hx, cy, 88 + (ph - 1) * 50, COOL, (1 - (ph - 1) / .5) * .6 * A, 2);
+      sq(bx, cy, 12, heat(.75), A);
+      label('people', hx, cy + 72, { size: 18, a: .4 * A, align: 'center' });
+      label('AI', ax, cy + 72, { size: 18, a: .4 * A, align: 'center' });
+    }
+    // 2: collaborator
+    A = this.v[1] * ap;
+    if (A > .01) {
+      const cx = xs[1], hy = cy - 92, ay = cy + 58, axs = [cx - 106, cx, cx + 106];
+      for (const x of axs) line(cx, hy + 32, x, ay - 25, COOL, .14 * A, 2);
+      sq(cx, hy, 64, COOL, .95 * A);
+      for (const x of axs) sq(x, ay, 50, heat(.62), A);
+      const j = Math.floor(t / .55), p = (t % .55) / .55, fr = (j * 7) % 3, to = (fr + 1 + (j % 2)) % 3;
+      const [bx, by] = hop(axs[fr], ay - 25, axs[to], ay - 25, 34, einout(p), WHITE, 0);
+      sq(bx, by, 10, heat(.85), A);
+      const q = (t % 2.8) / 2.8, src = Math.floor(t / 2.8) % 3;
+      if (q < .5) { const u = einout(q / .5); sq(mix(axs[src], cx, u), mix(ay - 25, hy + 32, u), 10, GOLD, A); }
+      else if (q < .7) sqo(cx, hy, 64 + (q - .5) * 160, GOLD, (1 - (q - .5) / .2) * .5 * A, 2);
+      label('people', cx + 50, hy, { size: 18, a: .4 * A });
+      label('AI', cx, ay + 52, { size: 18, a: .4 * A, align: 'center' });
+    }
+    // 3: full automation
+    A = this.v[2] * ap;
+    if (A > .01) {
+      const cx = xs[2] - 20, ry = cy + 10, R = 96, w = 2.6;
+      glow(cx, ry, 190, heat(.8), .22 * A);
+      ctx.lineWidth = 2; ctx.strokeStyle = rgba(heat(.8), .25 * A); ctx.beginPath(); ctx.arc(cx, ry, R, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        for (let k = 3; k >= 0; k--) {
+          const a = i * Math.PI / 4 + w * t - k * .09;
+          sq(cx + R * Math.cos(a), ry + R * Math.sin(a), 30 - k * 4, heat(.88), (k ? .18 : 1) * A);
+        }
+      }
+      const hx = cx + 190, hy = cy - 120, fl = .1 + .08 * Math.sin(t * 2.3);
+      line(hx - 18, hy + 14, cx + 70, ry - 66, COOL, fl * A, 2, [4, 8]);
+      sq(hx, hy, 34, COOL, .45 * A);
+      label('people', hx, hy + 40, { size: 18, a: .35 * A, align: 'center' });
+    }
+  }
+},
+
+// 10 --------------------------------------------------------------- believers and skeptics
+{
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:110px">believers and skeptics</div>
+  <h2 class="b r h2" style="left:120px;top:156px;width:1600px;--d:.15">Even the skeptics see a race.</h2>
+  <div class="b r" style="left:120px;top:420px;width:560px;--d:.4"><div class="tag c">half of interviewees</div><p class="body2">expected a clear, continuous trajectory to full automation, achievable almost entirely through scaling AI hardware and algorithmic progress.</p></div>
+  <div class="b r" style="left:120px;top:742px;width:560px;--d:1"><div class="tag cool">the skeptics</div><p class="body2">believe a fundamental breakthrough is needed, such as “creativity.” Yet they agreed AI companies are racing for the “missing ingredients.”</p></div>`,
+  enter() { this.A = []; this.B = []; this.ta = 0; this.tb = 0; },
+  draw(t, dt) {
+    const ap = eout(t / 1), AY = 520, BY = 840, XS = 760, G0 = 1350, G1 = 1550, XE = 1840;
+    line(XS, AY, XE, AY, WHITE, .12 * ap); line(XS, BY, G0, BY, WHITE, .12 * ap); line(G1, BY, XE, BY, WHITE, .05 * ap, 2, [6, 10]);
+    ctx.setLineDash([8, 8]); sqo((G0 + G1) / 2, BY, 150, CORAL, .4 * ap, 2, .14); ctx.setLineDash([]);
+    label('?', (G0 + G1) / 2, BY + 4, { size: 64, weight: 300, a: .35 * ap, align: 'center' });
+    label('missing ingredient', (G0 + G1) / 2, BY - 104, { size: 20, c: CORAL, a: .75 * ap, align: 'center' });
+    this.ta += dt; while (this.ta > .2) { this.ta -= .2; this.A.push({ x: XS }); }
+    this.A = this.A.filter(p => p.x < 1980);
+    for (const p of this.A) {
+      const u = (p.x - XS) / (XE - XS); p.x += (55 + 60 * u + 900 * u * u) * dt;
+      const uu = clamp(u);
+      if (uu > .7) glow(p.x, AY, 40 * uu, heat(uu), .12);
+      sq(p.x, AY, 8 + 30 * uu ** 1.5, heat(.25 + .75 * uu), ap);
+    }
+    this.tb += dt; while (this.tb > .26) { this.tb -= .26; this.B.push({ x: XS, y: BY, st: 0, age: 0, oy: (Math.random() - .5) * 120, sd: Math.random() * 9 }); }
+    this.B = this.B.filter(p => !(p.st === 1 && p.age - p.at > 6.5));
+    for (const p of this.B) {
+      p.age += dt;
+      let x = p.x, y = BY, a = 1;
+      if (p.st === 0) {
+        p.x += Math.min(520, 70 + (p.x - XS) * 1.1) * dt;
+        if (p.x >= G0 - 12) { p.x = G0 - 12; p.st = 1; p.at = p.age; }
+        x = p.x;
+      } else {
+        const w = p.age - p.at, pr = Math.max(0, Math.sin(t * 1.3 + p.sd * 3));
+        y = BY + p.oy * eout(w / .9);
+        x = G0 - 12 - Math.abs(p.oy) * .3 - 5 * Math.sin(t * 3 + p.sd) + (pr > .93 ? (pr - .93) / .07 * 70 : 0);
+        a = 1 - clamp((w - 5.3) / 1.2);
+      }
+      sq(x, y, 12, heat(.3 + .4 * clamp((x - XS) / (G0 - XS))), a * ap);
+    }
+  }
+},
+
+// 11 --------------------------------------------------------------- capability vs oversight
+{
+  steps: 1,
+  html: `
+  <div class="b r eyebrow" style="left:1200px;top:150px">the risk they named</div>
+  <h2 class="b r h2" style="left:1200px;top:196px;width:640px;--d:.15">Capability could outrun oversight.</h2>
+  <p class="b r body" style="left:1200px;top:380px;width:620px;--d:.4">I flagged 17 of 25 transcripts with concern over <span class="w">“adaptation lag”</span>: a widening gap between how fast AI capabilities advance and how fast human institutions can understand and respond to them.</p>
+  <p class="b r quote qi c" data-s="1" style="left:1200px;top:690px;width:640px;font-size:46px;line-height:1.2">“It just speeds up other threat models.”</p>
+  <p class="b r small" data-s="1" style="left:1200px;top:820px;width:600px;--d:.3">18 of 25 researchers described it this way: it compresses the time humans have to respond while accelerating the pace of dangerous capabilities.</p>`,
+  draw(t) {
+    const X0 = 150, X1 = 1080, Y0 = 860, Y1 = 200, VM = 10.5;
+    const X = u => X0 + u * (X1 - X0), Y = v => Y0 - v / VM * (Y0 - Y1);
+    const fc = u => 1 / (1 - .9 * u), fo = u => 1 + 1.2 * u;
+    const hd = einout((t - .6) / 4.6), ap = eout(t / .8);
+    line(X0, Y0, X1 + 30, Y0, WHITE, .25 * ap); line(X0, Y0, X0, Y1 - 30, WHITE, .25 * ap);
+    label('time', X1 + 30, Y0 + 26, { size: 20, a: .4 * ap, align: 'right' });
+    label('illustrative', X0 + 14, Y1 - 20, { size: 18, a: .3 * ap });
+    if (hd > 0) {
+      const g = ctx.createLinearGradient(X0, 0, X1, 0);
+      g.addColorStop(0, rgba(CORAL, 0)); g.addColorStop(1, rgba(CORAL, .32));
+      ctx.fillStyle = g; ctx.beginPath();
+      for (let u = 0; u <= hd; u += .005) ctx.lineTo(X(u), Y(fc(u)));
+      for (let u = hd; u >= 0; u -= .005) ctx.lineTo(X(u), Y(fo(u)));
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); for (let u = 0; u <= hd; u += .005) ctx.lineTo(X(u), Y(fo(u)));
+      ctx.strokeStyle = rgba(COOL, .95); ctx.lineWidth = 4; ctx.stroke();
+      let pu = 0;
+      for (let u = .005; u <= hd; u += .005) {
+        ctx.strokeStyle = rgba(heat(.45 + .55 * u)); ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(X(pu), Y(fc(pu))); ctx.lineTo(X(u), Y(fc(u))); ctx.stroke(); pu = u;
+      }
+      glow(X(hd), Y(fc(hd)), 60, heat(.5 + .5 * hd), .45);
+      sq(X(hd), Y(fc(hd)), 14, heat(.6 + .4 * hd)); sq(X(hd), Y(fo(hd)), 14, COOL);
+      const la = ease((hd - .55) / .25);
+      label('adaptation lag', X(1) - 10, Y(2.9), { size: 28, weight: 500, c: CORAL, a: la, align: 'right' });
+      const xa = X(hd) + 26, ya = Y(fc(hd)) + 18, yb = Y(fo(hd)) - 18;
+      if (hd > .35) { line(xa, ya, xa, yb, CORAL, .55 * ease((hd - .35) / .2), 2); }
+      label('AI capability', X(hd) - 26, Y(fc(hd)) - 4, { size: 22, a: .85 * ease((hd - .5) / .2), c: GOLD, align: 'right' });
+      label('our ability to oversee, steer, govern', X(Math.min(hd, .62)), Y(fo(Math.min(hd, .62))) + 40, { size: 22, a: .8 * ease((hd - .3) / .2), c: COOL, align: 'center' });
+    }
+  }
+},
+
+// 12 --------------------------------------------------------------- behind closed doors
+{
+  steps: 2,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:110px">internal deployment</div>
+  <h2 class="b r h2" style="left:120px;top:156px;width:1060px;--d:.15">The most capable models may never be public.</h2>
+  <p class="b r body" style="left:120px;top:324px;width:1000px;--d:.4">Over half of interviewees expected the most powerful models to increasingly be kept behind closed doors.</p>
+  <div class="b r" data-s="1" style="left:120px;top:470px;width:1100px">
+    <div class="camp"><span class="sqs">${'<i class="in"></i>'.repeat(10)}</span>keep the most capable models internal</div>
+    <div class="camp"><span class="sqs">${'<i class="hy"></i>'.repeat(6)}</span>a hybrid: distilled public models, the strongest kept back</div>
+    <div class="camp"><span class="sqs">${'<i class="pu"></i>'.repeat(4)}</span>full public release</div>
+    <div class="small" style="margin-top:6px">of the 20 interviewees who clearly addressed it</div>
+  </div>
+  <p class="b r qi" data-s="2" style="left:120px;top:744px;width:1060px;font-size:34px;line-height:1.36;color:#fff">“internal-only deployments might happen, and that is a big risk factor, because there’s just less information.” <span class="small" style="font-style:normal">an interviewee</span></p>
+  <p class="b r small" data-s="2" style="left:120px;top:900px;width:1040px;--d:.4">The recent OpenAI/HuggingFace incident came from an internal-only model the public was not aware of.</p>`,
+  enter() { this.dust = []; this.acc = 0; },
+  draw(t, dt) {
+    const DX = 1330, DY = 180, DW = 250, DH = 640, FY = DY + DH, ap = eout(t / 1.2);
+    const I = (.78 + .22 * Math.sin(t * .9)) * ap, sx = DX + DW;
+    line(980, FY, 1920, FY, WHITE, .07 * ap, 2);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // light spilling across the floor
+    let g = ctx.createLinearGradient(0, FY, 0, H);
+    g.addColorStop(0, rgba(GOLD, .3 * I)); g.addColorStop(1, rgba(GOLD, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sx, FY); ctx.lineTo(sx + 12, FY); ctx.lineTo(sx + 560, H); ctx.lineTo(sx - 120, H); ctx.closePath(); ctx.fill();
+    g = ctx.createLinearGradient(0, FY, 0, FY + 120);
+    g.addColorStop(0, rgba(GOLD, .16 * I)); g.addColorStop(1, rgba(GOLD, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(DX, FY); ctx.lineTo(sx, FY); ctx.lineTo(sx + 60, FY + 120); ctx.lineTo(DX - 60, FY + 120); ctx.closePath(); ctx.fill();
+    // haze around the gap
+    g = ctx.createLinearGradient(sx - 40, 0, sx + 200, 0);
+    g.addColorStop(0, rgba(GOLD, 0)); g.addColorStop(.18, rgba(GOLD, .16 * I)); g.addColorStop(1, rgba(GOLD, 0));
+    ctx.fillStyle = g; ctx.fillRect(sx - 40, DY - 20, 240, DH + 20);
+    ctx.restore();
+    // the door
+    ctx.fillStyle = rgba([16, 16, 16], ap); ctx.fillRect(DX, DY, DW, DH);
+    ctx.strokeStyle = rgba(WHITE, .1 * ap); ctx.lineWidth = 2; ctx.strokeRect(DX - 6, DY - 6, DW + 24, DH + 6);
+    sq(DX + DW - 34, DY + DH / 2 + 10, 10, WHITE, .12 * ap);
+    // the gap of light
+    g = ctx.createLinearGradient(0, DY, 0, FY);
+    g.addColorStop(0, rgba([255, 244, 220], .75 * I)); g.addColorStop(1, rgba(GOLD, .95 * I));
+    ctx.fillStyle = g; ctx.fillRect(sx, DY, 10, DH);
+    ctx.fillStyle = rgba(GOLD, .55 * I); ctx.fillRect(DX, FY - 3, DW, 3);
+    // squares drifting out through the gap
+    this.acc += dt;
+    while (this.acc > .16) { this.acc -= .16; this.dust.push({ x: sx + 6, y: DY + 60 + Math.random() * (DH - 80), vx: 25 + Math.random() * 55, vy: 8 + Math.random() * 26, life: 0, max: 3 + Math.random() * 3, s: 3 + Math.random() * 5 }); }
+    this.dust = this.dust.filter(d => d.life < d.max);
+    for (const d of this.dust) {
+      d.life += dt; d.x += d.vx * dt; d.y += d.vy * dt;
+      const a = Math.sin(Math.PI * d.life / d.max) * .7;
+      sq(d.x, d.y, d.s, heat(.8), a * ap);
+    }
+    // what the public sees
+    sq(1790, FY - 18, 34, GREY, .55 * ap);
+    label('what the public sees', 1790, FY - 64, { size: 18, a: .45 * ap, align: 'center' });
+    label('inside the lab', DX + DW / 2, DY - 34, { size: 18, a: .35 * ap, align: 'center' });
+  }
+},
+
+// 13 --------------------------------------------------------------- the incentive flip
+{
+  steps: 1,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:100px">the incentive flip</div>
+  <h2 class="b r h2" style="left:120px;top:146px;width:1000px;--d:.15">Keeping it may pay more than selling it.</h2>
+  <p class="b r body" style="left:120px;top:316px;width:980px;--d:.4">When AI systems can meaningfully speed up AI research, keeping those capabilities internal may become more valuable than selling AI products. Some envisioned a race to secure a durable lead.</p>
+  <p class="b r small" data-s="1" style="left:1230px;top:112px;width:600px;font-size:24px;color:rgba(255,255,255,.62)">Six researchers expected a winner-take-all dynamic: the first company, government or AI itself to achieve recursive improvement could pull permanently ahead. As one put it, that entity gains</p>
+  <p class="b r qi g" data-s="1" style="left:1230px;top:290px;width:620px;font-size:44px;line-height:1.2;--d:.25">“permanent control over the future of AI development.”</p>
+  <p class="b r small" data-s="1" style="left:120px;top:968px;width:1500px;--d:.6">This would contradict one of the leading motivations given in the founding of OpenAI: to prevent one actor from getting an uncatchable AI advantage.</p>`,
+  draw(t) {
+    const c = t % 13.5, fade = 1 - ease((c - 12.6) / .9), ap = eout(t / .8) * fade;
+    const lanes = [620, 750, 880], XS = 170, F = 3.4, TB = 4.6, v0 = 80;
+    const xo = (j, u) => XS + v0 * u + 10 * Math.sin(u * 1.1 + j * 2);
+    const xl = u => u < F ? xo(1, u) : xo(1, F) + v0 * (u - F) + 150 * (1 / (1 - Math.min(.996, (u - F) / TB)) - 1);
+    lanes.forEach((y, j) => { line(XS - 20, y, 1880, y, WHITE, .06 * ap); label('lab ' + 'ABC'[j], XS - 30, y, { size: 18, a: .35 * ap, align: 'right' }); });
+    if (c > F) {
+      const fx = xo(1, F), a = ease((c - F) / .6) * ap;
+      line(fx, 570, fx, 920, CORAL, .3 * a, 2, [5, 8]);
+      label('AI starts speeding up its own research', fx + 14, 566, { size: 18, c: CORAL, a: .8 * a });
+    }
+    for (const j of [0, 2]) {
+      for (let u = .9; u <= c; u += .9) sq(xo(j, u), lanes[j], 12, heat(.24), .7 * ap);
+      sq(xo(j, c), lanes[j], 24, heat(.32), ap);
+    }
+    // leader
+    const y = lanes[1];
+    for (let u = .9; u < Math.min(c, F); u += .9) sq(xo(1, u), y, 12, heat(.24), .7 * ap);
+    let g = F, d = .9, k = 0;
+    while (g <= c && k < 40) {
+      const x = xl(g); if (x > 1960) break;
+      const s = Math.min(64, 12 * Math.pow(1.22, k)), h = Math.min(1, .3 + .065 * k);
+      if (h > .6) glow(x, y, s * 1.3, heat(h), .15 * ap);
+      sq(x, y, s, heat(h), ap);
+      g += d; d *= .72; k++;
+    }
+    const lx = xl(c);
+    if (lx < 1940) { const s = c < F ? 24 : Math.min(70, 24 * Math.pow(1.22, k)); glow(lx, y, 60, heat(.8), .4 * ap); sq(lx, y, s, heat(c < F ? .34 : .9), ap); }
+    else { glow(1920, y, 260, GOLD, .25 * ap * (.8 + .2 * Math.sin(t * 4))); }
+  }
+},
+
+// 14 --------------------------------------------------------------- 1,224 signatures
+{
+  steps: 1,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:126px">july 2026</div>
+  <h2 class="b r h2" style="left:120px;top:172px;width:960px;--d:.15">Those closest to it are asking for guardrails.</h2>
+  <p class="b r body" style="left:120px;top:560px;width:960px;--d:2.4">employees of frontier AI companies, including the chief scientists of OpenAI, Meta, and Thinking Machines, and Anthropic’s CEO and co-founders, signed an open statement warning their companies <span class="w">“could be close to automating AI research.”</span></p>
+  <p class="b r small" data-s="1" style="left:120px;top:790px;width:960px;font-size:25px;color:rgba(255,255,255,.62)">They asked the U.S. government to <span class="w">“support an international effort to develop the&#8202;.&#8202;.&#8202;. tools needed to deliberately pace the frontier of automated AI development.”</span></p>
+  <p class="b r h3 g" data-s="1" style="left:120px;top:930px;width:960px;font-size:34px;--d:.4">OpenAI and Anthropic endorsed the statement.</p>`,
+  enter() {
+    const cols = 36, cell = 18, x0 = 1160, y0 = 214, r = rng(7);
+    const rank = Array.from({ length: NP }, (_, i) => i).sort(() => r() - .5);
+    for (let i = 0; i < NP; i++) {
+      const row = Math.floor(i / cols), col = i % cols, a = r() * Math.PI * 2, d = 1100 + r() * 300;
+      setp(i, x0 + col * cell + 9, y0 + row * cell + 9, 12.5, heat(.48 + .3 * r()), 1,
+        { k: 3.4, w: .3 + rank[i] / NP * 2.2, from: [1484 + Math.cos(a) * d, 520 + Math.sin(a) * d, 4, 0] });
+    }
+  },
+  frame(t) {
+    if (t < 3) return;
+    for (let j = 0; j < 4; j++) { const p = P[(Math.random() * NP) | 0]; p.c[0] = 255; p.c[1] = 236; p.c[2] = 190; }
+  },
+  draw(t) {
+    let n = 0;
+    for (const p of P) if (p.w <= 0 && Math.abs(p.x - p.tx) + Math.abs(p.y - p.ty) < 40) n++;
+    if (t > 4) n = NP;
+    label(n.toLocaleString('en-US'), 112, 452, { size: 190, weight: 600, c: GOLD, a: eout(t / .6) });
+    glow(1484, 520, 560, CORAL, .06 * eout((t - 2) / 2));
+  }
+},
+
+// 15 --------------------------------------------------------------- the gap with Washington
+{
+  steps: 1,
+  html: `
+  <p class="b r center bigq" style="left:470px;top:250px;width:980px;--d:.4">The researchers closest to this technology typically do not debate whether recursive AI improvement is possible; they debate timelines, speed, mechanisms, and what to do.</p>
+  <h2 class="b r center h2 c" data-s="1" style="left:260px;top:650px;width:1400px">This consensus has not yet reached Washington.</h2>
+  <p class="b r center small" data-s="1" style="left:520px;top:780px;width:880px;--d:.5">The gap between what frontier labs understand and what Washington understands is itself a governance failure.</p>`,
+  enter() {
+    const r = rng(11);
+    for (let i = 0; i < NP; i++) {
+      const p = P[i];
+      if (i < NP - 14) { p.bx = 30 + Math.pow(r(), 1.8) * 390; p.by = 40 + r() * 1000; setp(i, p.bx, p.by, 4 + r() * 7, heat(.35 + r() * .45), .25 + r() * .55, { k: 1.6, w: r() * .5 }); }
+      else { p.bx = 1580 + r() * 300; p.by = 140 + r() * 800; setp(i, p.bx, p.by, 8, COOL, .55, { k: 1.6, w: r() * .5 }); }
+    }
+  },
+  frame(t) { for (let i = 0; i < NP; i++) { const p = P[i]; if (p.w > 0) continue; p.tx = p.bx + 7 * Math.sin(t * .4 + i); p.ty = p.by + 7 * Math.cos(t * .33 + i * 1.7); } },
+  draw(t) {
+    const a = eout((t - 1.5) / 1.5);
+    label('frontier labs', 450, 1000, { size: 18, a: .45 * a, c: CORAL });
+    label('Washington', 1860, 1000, { size: 18, a: .4 * a, align: 'right', c: COOL });
+  }
+},
+
+// 16 --------------------------------------------------------------- two priorities
+{
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:110px">what they agreed on</div>
+  <h2 class="b r h2" style="left:120px;top:156px;width:1700px;--d:.15">Thresholds were contested. Two priorities were not.</h2>
+  <p class="b r body" style="left:120px;top:262px;width:1500px;--d:.4">The more precisely you define a threshold, the easier it is to enforce, but the worse it captures a dynamic risk that is inherently uncertain. Interviewees universally agreed on two priorities:</p>
+  <div class="b r" style="left:120px;top:640px;width:780px;--d:.9"><div class="cool" style="font-size:96px;font-weight:500;letter-spacing:-.03em;line-height:1">Visibility</div><p class="body" style="margin:20px 0 0">How much the U.S. government and the public know about AI developments, especially those kept internal.</p></div>
+  <div class="b r" style="left:1020px;top:640px;width:780px;--d:1.3"><div class="cool" style="font-size:96px;font-weight:500;letter-spacing:-.03em;line-height:1">Capacity</div><p class="body" style="margin:20px 0 0">The government’s ability to forecast AI capabilities and build safeguards amid rapid AI progress.</p></div>`,
+  draw(t) {
+    const a1 = eout((t - 1.1) / .8), a2 = eout((t - 1.5) / .8), y = 560;
+    // visibility: a lens sweeping across what is hidden
+    const vx = 140 + (4 + 3.6 * Math.sin(t * .7)) * 46;
+    for (let i = 0; i < 9; i++) {
+      const x = 140 + i * 46, inside = Math.abs(x - vx) < 70;
+      sq(x, y, 30, inside ? heat(.72) : heat(.3), (inside ? 1 : .35) * a1);
+    }
+    ctx.lineWidth = 2.5; ctx.strokeStyle = rgba(COOL, .9 * a1); rr(vx - 82, y - 36, 164, 72, 16); ctx.stroke();
+    // capacity: cool squares building up to track a rising curve
+    const x0 = 1040, base = y + 30, cyc = t % 7.5, fa = 1 - ease((cyc - 6.8) / .7);
+    const hc = j => 10 * Math.pow(1.3, j);
+    ctx.beginPath();
+    for (let j = 0; j <= 9; j++) ctx.lineTo(x0 + j * 40, base - hc(j));
+    ctx.strokeStyle = rgba(heat(.7), .8 * a2); ctx.lineWidth = 3; ctx.stroke();
+    for (let j = 0; j <= 9; j++) {
+      const m = Math.floor(hc(j) / 12), pr = clamp((cyc - .4 - j * .22) / 2.4), cnt = Math.round(m * eout(pr));
+      for (let k = 0; k < cnt; k++) sq(x0 + j * 40, base - 6 - k * 12, 9, COOL, .9 * a2 * fa);
+    }
+  }
+},
+
+// 17 --------------------------------------------------------------- visibility asks
+{
+  html: `
+  <div class="b r eyebrow cool" style="left:120px;top:96px">visibility</div>
+  <h2 class="b r h2s" style="left:120px;top:140px;width:1600px;--d:.1">Let Washington see what the labs see.</h2>
+  <div class="card r" style="left:120px;top:262px;--d:.3"><div class="num">01</div><div class="ct">Mandatory reporting requirements</div><p class="cb">Often suggested by interviewees, so that visibility does not depend on what companies choose to share.</p></div>
+  <div class="card r" style="left:980px;top:262px;--d:.5"><div class="num">02</div><div class="ct">Government access to internal-only deployments</div><p class="cb">Undisclosed models available only to company staff create “a loophole in government testing and access.” <span style="color:rgba(255,255,255,.4)">America First Policy Institute</span></p></div>
+  <div class="card r" style="left:120px;top:632px;--d:.7"><div class="num">03</div><div class="ct">Public hearings on recursive AI improvement</div><p class="cb">Testimony from CEOs and senior researchers who see frontier AI systems months before the public, on internal deployments and their forecasts.</p></div>
+  <div class="card r" style="left:980px;top:632px;--d:.9"><div class="num">04</div><div class="ct">Track the threshold</div><p class="cb">Direct CAISI to maintain a government-run task-horizon benchmark, publish recurring capability forecasts, and run an anonymized standing interview program with frontier researchers. Today, Congress relies on companies giving evaluators like METR advance access.</p></div>`,
+  draw(t) {
+    const cards = [[120, 262, .3], [980, 262, .5], [120, 632, .7], [980, 632, .9]];
+    cards.forEach(([x, y, d], i) => {
+      const a = eout((t - d - .3) / .8), gx = x + 820 - 110, gy = y + 84;
+      if (a < .01) return;
+      if (i === 0) {           // reports flow from the lab to the government
+        sq(gx - 52, gy, 34, heat(.62), a); sq(gx + 52, gy, 34, COOL, a);
+        for (let k = 0; k < 3; k++) { const p = ((t * .55) + k / 3) % 1; sq(mix(gx - 30, gx + 30, p), gy - 18 * Math.sin(Math.PI * p), 8, PAPER, Math.sin(Math.PI * p) * a); }
+      } else if (i === 1) {    // a closed room, and a door that opens to let someone look in
+        const ph = t % 4.4, open = ph > 1.2 && ph < 3.2 ? ease((ph - 1.2) / .4) * (1 - ease((ph - 2.8) / .4)) : 0;
+        const bx = gx + 18, bs = 76;
+        glow(bx, gy, 60, heat(.7), .25 * a); sq(bx, gy, 34, heat(.75), a);
+        ctx.strokeStyle = rgba(WHITE, .35 * a); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx - bs / 2, gy - bs / 2 + open * 26); ctx.lineTo(bx - bs / 2, gy - bs / 2); ctx.lineTo(bx + bs / 2, gy - bs / 2); ctx.lineTo(bx + bs / 2, gy + bs / 2); ctx.lineTo(bx - bs / 2, gy + bs / 2); ctx.lineTo(bx - bs / 2, gy + bs / 2 - open * 26); ctx.stroke();
+        const cx = ph < 1.2 ? mix(gx - 100, gx - 46, eout(ph / 1.2)) : ph < 3.2 ? mix(gx - 46, gx - 32, open) : mix(gx - 46, gx - 100, eout((ph - 3.2) / 1.2));
+        sq(cx, gy, 18, COOL, a);
+      } else if (i === 2) {    // a dais asking, a row of witnesses answering
+        ctx.fillStyle = rgba(COOL, .9 * a); rr(gx - 70, gy - 34, 140, 14, 5); ctx.fill();
+        for (let k = 0; k < 3; k++) sq(gx - 44 + k * 44, gy + 26, 20, heat(.6), a);
+        const ph = (t * .5) % 1, k = Math.floor(t * .5) % 3, xk = gx - 44 + k * 44;
+        if (ph < .5) sq(xk, mix(gy - 20, gy + 10, eout(ph / .5)), 7, COOL, a); else sq(xk, mix(gy + 10, gy - 20, eout((ph - .5) / .5)), 7, GOLD, a);
+      } else {                 // a rising staircase, and a measurement that keeps up with it
+        const ph = (t * .35) % 1;
+        for (let k = 0; k < 6; k++) sq(gx - 70 + k * 28, gy + 34 - 4 * Math.pow(1.5, k), 16, heat(.4 + .1 * k), a);
+        ctx.beginPath();
+        for (let u = 0; u <= ph * 5; u += .05) ctx.lineTo(gx - 70 + u * 28, gy + 34 - 4 * Math.pow(1.5, u) - 16);
+        ctx.strokeStyle = rgba(COOL, .9 * a); ctx.lineWidth = 2.5; ctx.stroke();
+      }
+    });
+  }
+},
+
+// 18 --------------------------------------------------------------- capacity: verification
+{
+  steps: 1,
+  html: `
+  <div class="b r eyebrow cool" style="left:120px;top:96px">capacity</div>
+  <h2 class="b r h2s" style="left:120px;top:140px;width:1600px;--d:.1">You can’t enforce what you can’t verify.</h2>
+  <p class="b r body" style="left:120px;top:236px;width:1560px;--d:.35">One particularly useful capacity: the science of AI treaty verification. The U.S. cannot credibly propose, enter, or enforce any international agreement (e.g. nonproliferation with the PRC) without it.</p>
+  <p class="b r small" data-s="1" style="left:120px;top:792px;width:1500px;font-size:25px;color:rgba(255,255,255,.62)">Whether a lab has crossed a capability threshold or honored a commitment to halt a training run, verification requires technical infrastructure that does not yet exist at scale.</p>
+  <p class="b r h3 c" data-s="1" style="left:120px;top:900px;width:1600px;font-size:36px;--d:.4">Fund verification research. The field is underfunded and undeveloped; without it, any limits are practically unenforceable.</p>`,
+  enter(s) { this.apply(s); },
+  onStep(s) { this.apply(s); },
+  apply(s) {
+    if (s < 1) { park(0); return; }
+    const pts = [], L = 600, R = 1320, top = 560, bot = 640;
+    for (let x = L; x <= R; x += 20) { pts.push([x, top]); pts.push([x, bot]); }
+    for (let x = L; x <= R; x += 80) for (const y of [580, 600, 620]) pts.push([x, y]);
+    for (let x = L, b = 0; x < R; x += 80, b++) for (const f of [.25, .5, .75]) pts.push([x + 80 * f, b % 2 ? bot - 80 * f : top + 80 * f]);
+    pts.forEach(([x, y], i) => setp(i, x, y, 9, COOL, .9, { k: 5, w: .2 + i * .011, from: [i % 2 ? 1400 : 520, 600, 4, .9] }));
+    park(pts.length);
+  },
+  draw(t) {
+    const ap = eout(t / .9), y = 600, on = this.s >= 1, k = on ? eout((t - this.ts - 1.4) / 1) : 0;
+    sq(520, y, 104, PAPER, .88 * ap); sq(1400, y, 104, PAPER, .88 * ap);
+    label('U.S.', 520, y + 88, { size: 22, a: .55 * ap, align: 'center' });
+    label('PRC', 1400, y + 88, { size: 22, a: .55 * ap, align: 'center' });
+    if (!on || k < 1) {
+      const fl = .22 + .12 * Math.sin(t * 5) * Math.sin(t * 1.7);
+      line(575, y, 1345, y, WHITE, fl * ap * (1 - k), 2, [10, 12]);
+      label('?', 960, y - 2, { size: 54, weight: 300, a: .5 * ap * (1 - k), align: 'center' });
+      label('an agreement, verified how?', 960, y - 74, { size: 20, a: .45 * ap * (1 - k), align: 'center' });
+    }
+    if (on) {
+      line(575, y, 1345, y, COOL, .4 * k, 2);
+      for (let j = 0; j < 3; j++) {
+        const p = ((t * .45) + j / 3) % 1;
+        sq(mix(580, 1340, p), y, 10, WHITE, Math.sin(Math.PI * p) * k);
+        sq(mix(1340, 580, p), y, 10, GOLD, Math.sin(Math.PI * p) * k * .8);
+      }
+      label('verification infrastructure', 960, 520, { size: 20, a: .6 * k, c: COOL, align: 'center' });
+    }
+  }
+},
+
+// 19 --------------------------------------------------------------- close
+{
+  html: `
+  <h2 class="b r center h2" style="left:160px;top:500px;width:1600px;--d:.3">Congress should not learn about transformative capability shifts from press releases.</h2>
+  <p class="b r center body" style="left:260px;top:700px;width:1400px;--d:.9">The US government needs more AI capacity and visibility into AI development as we approach critical milestones.</p>
+  <div class="b r center" style="left:0;top:832px;width:1920px;--d:1.4"><span class="pill cool">visibility</span><span class="pill cool">capacity</span></div>
+  <p class="b r center small" style="left:0;top:960px;width:1920px;--d:1.9">Severin Field &nbsp;·&nbsp; severinfield.com/rsi &nbsp;·&nbsp; Field &amp; Krueger, arXiv:2603.03338</p>`,
+  init() { this.col = new Colony({ N: 16, HOLD: 3, GROW: 34, SETTLE: .8, FUSE: 1.2, COOL: 2.6 }); },
+  enter() { this.col.reset(); },
+  draw(t, dt) { this.col.step(dt); this.col.draw(960, 270, 280, dt, .3); }
+},
+
+// 20 --------------------------------------------------------------- sources
+{
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:110px">sources</div>
+  <ol class="b r src" style="left:120px;top:170px;width:1680px;--d:.2">
+    <li>Severin Field, “The Day AI Builds Its Own Successor,” July 28, 2026. <a href="https://severinfield.com/rsi" target="_blank" rel="noopener">severinfield.com/rsi</a></li>
+    <li>Severin Field and David Krueger, “AI Researchers’ Perspectives on Automating AI R&amp;D and Intelligence Explosions,” arXiv:2603.03338 (2026). <a href="https://arxiv.org/abs/2603.03338" target="_blank" rel="noopener">arxiv.org/abs/2603.03338</a></li>
+    <li>OpenAI, “AGI Progress, Surprising Breakthroughs, and the Road Ahead,” The OpenAI Podcast Ep. 5, August 15, 2025.</li>
+    <li>Sam Altman and Jakub Pachocki, “Built to Benefit Everyone: Our Plan,” OpenAI, June 8, 2026.</li>
+    <li>Demis Hassabis and Dario Amodei, debate on what comes after AGI, World Economic Forum.</li>
+    <li>METR, “Task-Completion Time Horizons of Frontier AI Models,” updated May 8, 2026. <a href="https://metr.org/time-horizons/" target="_blank" rel="noopener">metr.org/time-horizons</a></li>
+    <li>Pacing the Frontier (open statement). <a href="https://www.pacingthefrontier.com/" target="_blank" rel="noopener">pacingthefrontier.com</a></li>
+    <li>Cole Salvador and Yusuf Mahmood, “Under the Radar: How the Best AI Capabilities Could Evade Government Scrutiny,” America First Policy Institute, July 8, 2026.</li>
+    <li>Peter Wildeford, “Pacing the Frontier,” The Power Law.</li>
+    <li>AI Futures Project, “Get Involved in Verification,” AI 2040: Plan A, updated July 9, 2026.</li>
+  </ol>
+  <p class="b r small" style="left:120px;top:960px;width:1680px;--d:.5">Interviews were conducted by a single interviewer, and the sample may suffer selection bias. Views are my own.</p>`,
+  draw() {}
+}
+];
+
+// ------------------------------------------------------------------ deck machinery
+const N = scenes.length;
+const slidesEl = document.getElementById('slides'), countEl = document.getElementById('count'), barEl = document.getElementById('bar');
+scenes.forEach((sc, i) => {
+  const el = document.createElement('section');
+  el.className = 'slide'; el.innerHTML = sc.html; el.setAttribute('aria-label', 'slide ' + (i + 1));
+  slidesEl.append(el);
+  sc.el = el; sc.steps = sc.steps || 0; sc.t = 0; sc.s = 0; sc.ts = 0;
+  if (sc.init) sc.init();
+});
+const pad = n => String(n).padStart(2, '0');
+let cur = -1, prev = null;
+function updateDOM() {
+  scenes.forEach((sc, i) => {
+    const on = i === cur;
+    sc.el.classList.toggle('on', on);
+    for (let k = 1; k <= 3; k++) sc.el.classList.toggle('st' + k, on && sc.s >= k);
+  });
+  const sc = scenes[cur];
+  countEl.textContent = pad(cur + 1) + ' / ' + pad(N);
+  barEl.style.width = ((cur + (sc.s + 1) / (sc.steps + 1)) / N * 100) + '%';
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+function show(i, s = 0) {
+  i = clamp(i | 0, 0, N - 1);
+  const sc = scenes[i];
+  s = clamp(s | 0, 0, sc.steps);
+  if (i !== cur) {
+    if (cur >= 0) prev = { sc: scenes[cur], k: 0 };
+    if (prev && prev.sc === sc) prev = null;
+    cur = i; sc.t = 0; sc.s = s; sc.ts = 0;
+    park(0);
+    if (sc.enter) sc.enter(s);
+  } else {
+    const ps = sc.s; if (s === ps) return;
+    sc.s = s; sc.ts = sc.t;
+    if (sc.onStep) sc.onStep(s, ps);
+  }
+  updateDOM();
+}
+function next() { const sc = scenes[cur]; if (sc.s < sc.steps) show(cur, sc.s + 1); else if (cur < N - 1) show(cur + 1, 0); }
+function back() { const sc = scenes[cur]; if (sc.s > 0) show(cur, sc.s - 1); else if (cur > 0) show(cur - 1, scenes[cur - 1].steps); }
+
+// ------------------------------------------------------------------ rendering
+let SC = 1, gridX = 0, last = null;
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.max(1, Math.round(W * s * dpr)); cv.height = Math.max(1, Math.round(H * s * dpr));
+  SC = cv.width / W;
+}
+function drawGrid(dt) {
+  gridX += (-cur * 160 - gridX) * (1 - Math.exp(-dt * 2));
+  const off = ((gridX % 80) + 80) % 80;
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let x = off; x < W; x += 80) for (let y = 40; y < H; y += 80) ctx.fillRect(x - 1, y - 1, 2, 2);
+}
+function drawScene(sc, dt, alpha, scale) {
+  sc.t += dt;
+  SA = alpha; ctx.save(); ctx.globalAlpha = alpha;
+  ctx.translate(W / 2, H / 2); ctx.scale(scale, scale); ctx.translate(-W / 2, -H / 2);
+  sc.draw(sc.t, dt);
+  ctx.restore(); SA = 1; ctx.globalAlpha = 1;
+}
+function frame(now) {
+  const dt = last === null ? 0 : Math.min(.05, (now - last) / 1000);
+  last = now;
+  tick(dt);
+  requestAnimationFrame(frame);
+}
+function tick(dt) {
+  ctx.setTransform(SC, 0, 0, SC, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#1a1a1a'; ctx.fillRect(0, 0, W, H);
+  drawGrid(dt);
+  if (prev) {
+    prev.k += dt / .6;
+    if (prev.k >= 1) prev = null;
+    else drawScene(prev.sc, dt, 1 - ease(prev.k), 1 - .03 * ease(prev.k));
+  }
+  const sc = scenes[cur];
+  if (sc.frame) sc.frame(sc.t + dt, dt);
+  updatePool(dt);
+  drawScene(sc, dt, ease(sc.t / .7), 1 + .035 * (1 - eout(sc.t / 1.2)));
+  drawPool();
+}
+
+// ------------------------------------------------------------------ input
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); e.shiftKey ? show(cur + 1, 0) : next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); e.shiftKey ? show(cur - 1, 0) : back(); }
+  else if (k === 'Home') show(0, 0);
+  else if (k === 'End') show(N - 1, 0);
+  else if (k === 'f' || k === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  }
+});
+let tx0 = 0, ty0 = 0, swiped = 0;
+addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = performance.now(); dx < 0 ? next() : back(); }
+}, { passive: true });
+addEventListener('click', e => {
+  if (performance.now() - swiped < 500 || e.target.closest('a')) return;
+  e.clientX < innerWidth * .3 ? back() : next();
+});
+let idleT;
+addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2200); });
+addEventListener('resize', fit);
+addEventListener('hashchange', () => { const m = location.hash.match(/^#(\d+)/); if (m) show(+m[1] - 1, 0); });
+
+fit();
+const m = location.hash.match(/^#(\d+)/);
+show(m ? +m[1] - 1 : 0, 0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
