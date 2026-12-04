@@ -1,3 +1,8 @@
 rsi/recording.mp4
 shadergradient
 alternatives/*
+
+# RSI animation drafts, kept local
+rsi/alternatives/[1-9]-*/
+rsi/alternatives/10-*/
+rsi/alternatives/*.pdf

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When AI Builds Itself: Recursive Self-Improvement</title>
+<!--
+    Severin Field's talk "When AI Builds Itself: Recursive Self-Improvement", rebuilt as one interactive page.
+    His title, argument and order are the spine: the 25 interviews -> what the 25 saw (the phases) -> the foothills
+    of RSI -> the frontier is behind closed doors -> why researchers call it severe and urgent -> METR's time
+    horizon chart -> the jagged frontier -> recommendations -> the four-point close.
+    Visual language: small rounded squares; warm coral -> gold = AI capability, cool steel blue = people and
+    institutions. Every claim on screen is his (deck, policy brief or blog). The METR charts are re-drawn from
+    the numbers read off his slide images. Illustrations of the feedback-loop mechanism are labelled as such.
+
+    Keys:  right / space / page-down / enter / click = next build    left / page-up / backspace = back
+           shift+arrow = jump whole slide    home / end    f = fullscreen    n = speaker notes (on this screen)
+           p = presenter window (notes, timer, next slide; drive the talk from either window)
+           o = slide overview    b = brake (on the recommendations slide)    ? = help
+    URL hash: #5 = slide 5, #5.2 = slide 5, build 2.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f0f0f}
+body{font-family:'Rubik',system-ui,'Segoe UI',sans-serif;color:#fff;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body.idle{cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;background:#1a1a1a;overflow:hidden}
+#cv{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 75% at 50% 50%,rgba(0,0,0,0) 62%,rgba(0,0,0,.24) 100%)}
+.slide{position:absolute;inset:0;pointer-events:none}
+.slide:not(.on){visibility:hidden;transition:visibility 0s .6s}
+.b{position:absolute;margin:0}
+.center{text-align:center}
+.ui{pointer-events:auto}
+
+.eyebrow{font-size:26px;font-weight:400;color:#ff6b6b;letter-spacing:.02em}
+h1{font-size:100px;font-weight:500;line-height:1.04;letter-spacing:-.03em;margin:0}
+.grad{background:linear-gradient(90deg,#ff6b6b 0%,#ff9a76 45%,#ffd166 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.h2{font-size:68px;font-weight:500;line-height:1.08;letter-spacing:-.022em;margin:0}
+.h2s{font-size:58px;font-weight:500;line-height:1.1;letter-spacing:-.02em;margin:0}
+.h3{font-size:42px;font-weight:400;line-height:1.25;letter-spacing:-.01em}
+.lead{font-size:36px;font-weight:300;line-height:1.4;color:rgba(255,255,255,.78)}
+.body{font-size:31px;font-weight:300;line-height:1.42;color:rgba(255,255,255,.76)}
+.small{font-size:23px;font-weight:400;line-height:1.5;color:rgba(255,255,255,.48)}
+.hint{font-size:20px;color:rgba(255,255,255,.3);letter-spacing:.04em}
+.c{color:#ff6b6b}.g{color:#ffd166}.cool{color:#9ab9d4}.w{color:#fff}
+strong{font-weight:600;color:#fff}
+
+/* bullets */
+.bl{font-size:40px;font-weight:400;line-height:1.25;letter-spacing:-.01em;padding-left:46px}
+.bl::before{content:'';position:absolute;left:4px;top:.42em;width:18px;height:18px;border-radius:4px;background:#9ab9d4}
+.bl.hot::before{background:#ff6b6b}
+.bl .sub{display:block;font-size:25px;font-weight:300;line-height:1.42;color:rgba(255,255,255,.58);margin-top:8px}
+
+/* phase list */
+.ph{font-size:46px;font-weight:400;line-height:1.1;color:rgba(255,255,255,.34);transition:color .6s,transform .6s;cursor:pointer;transform-origin:0 50%}
+.ph span{display:inline-block;width:62px;color:rgba(255,255,255,.24);font-weight:300}
+.ph.act{color:#fff;transform:scale(1.04)}
+.ph.act span{color:#ff6b6b}
+.ph.done{color:rgba(255,255,255,.62)}
+
+/* cards */
+.card{position:absolute;border-radius:22px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);padding:28px 30px}
+.cnum{font-size:22px;letter-spacing:.12em;color:#9ab9d4;margin-bottom:10px}
+.ctitle{font-size:38px;font-weight:500;line-height:1.12;letter-spacing:-.01em}
+.csub{font-size:24px;font-weight:300;line-height:1.45;color:rgba(255,255,255,.62);margin:12px 0 0}
+
+/* headlines */
+.hl{position:absolute;width:520px;min-height:210px;border-radius:18px;background:#202022;border:1px solid rgba(255,255,255,.09);padding:26px 30px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.hl .src{font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.hl .tt{font-size:32px;font-weight:500;line-height:1.2;margin-top:12px}
+.hl .dt{font-size:18px;color:rgba(255,255,255,.38);margin-top:14px}
+.hl .sk{height:22px;border-radius:6px;background:rgba(255,255,255,.075);margin-top:14px}
+.hl .ph-note{font-size:16px;color:rgba(255,255,255,.22);margin-top:16px;letter-spacing:.04em}
+
+/* stats */
+.big{font-size:84px;font-weight:600;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.who{font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:12px}
+
+/* controls */
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.14);outline:none;cursor:pointer;margin:0}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:9px;background:#ff6b6b;border:3px solid #1a1a1a;box-shadow:0 0 18px rgba(255,107,107,.55);cursor:pointer}
+.slider::-moz-range-thumb{width:30px;height:30px;border-radius:9px;background:#ff6b6b;border:3px solid #1a1a1a;cursor:pointer}
+.btn{display:inline-block;font:500 24px Rubik,system-ui,sans-serif;color:#9ab9d4;background:rgba(154,185,212,.08);border:1px solid rgba(154,185,212,.45);border-radius:12px;padding:10px 22px;cursor:pointer;letter-spacing:.02em}
+.btn.on{background:rgba(154,185,212,.9);color:#1a1a1a}
+.chip{display:inline-block;font-size:20px;color:rgba(255,255,255,.7);border:1px solid rgba(154,185,212,.35);border-radius:999px;padding:6px 16px;margin:0 8px 10px 0}
+
+/* build reveal */
+.r{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .3s ease,transform .3s ease,filter .3s ease}
+.slide.on .r.in{opacity:1;transform:none;filter:none;
+  transition:opacity 1s cubic-bezier(.2,.7,.1,1) calc(var(--d,0)*1s + .1s),transform 1.2s cubic-bezier(.2,.7,.1,1) calc(var(--d,0)*1s + .1s),filter 1s ease calc(var(--d,0)*1s + .1s)}
+.r.dim{opacity:.32!important}
+
+#count{position:absolute;right:56px;bottom:26px;font-size:18px;letter-spacing:.1em;color:rgba(255,255,255,.3);font-variant-numeric:tabular-nums;pointer-events:none}
+#bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#9ab9d4,#ff6b6b 60%,#ffd166);width:0;transition:width .9s cubic-bezier(.2,.7,.1,1);opacity:.75;pointer-events:none}
+
+/* overlays (outside the stage) */
+.ov{position:fixed;z-index:10;display:none;font-family:Rubik,system-ui,sans-serif}
+.ov.show{display:block}
+#notes{left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(10,10,12,.94);border-top:1px solid rgba(255,255,255,.12);padding:16px 28px 20px;font-size:19px;line-height:1.5;color:rgba(255,255,255,.86)}
+#notes .nh{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#ff6b6b;margin-bottom:6px}
+#help,#over{inset:0;background:rgba(10,10,12,.92);padding:6vh 6vw;overflow:auto}
+#help h3,#over h3{font-weight:500;font-size:26px;margin:0 0 20px}
+#help table{font-size:19px;color:rgba(255,255,255,.8);border-collapse:collapse}
+#help td{padding:6px 28px 6px 0;vertical-align:top}
+#help td:first-child{color:#ffd166;white-space:nowrap}
+#over .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+#over .it{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;cursor:pointer;font-size:17px;line-height:1.35;color:rgba(255,255,255,.8)}
+#over .it:hover{border-color:#ff6b6b}
+#over .it.cur{border-color:#ffd166;background:rgba(255,209,102,.06)}
+#over .it b{display:block;font-size:13px;letter-spacing:.12em;color:rgba(255,255,255,.4);font-weight:400;margin-bottom:6px}
+@media (prefers-reduced-motion: reduce){.r{transform:none!important;filter:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="slides"></div>
+  <div class="vig"></div>
+  <div id="count"></div>
+  <div id="bar"></div>
+</div>
+<div id="notes" class="ov" aria-live="polite"></div>
+<div id="help" class="ov"><h3>Keys</h3><table>
+  <tr><td>→ &nbsp;space &nbsp;page down &nbsp;enter &nbsp;click</td><td>next build / next slide (clicker works)</td></tr>
+  <tr><td>← &nbsp;page up &nbsp;backspace &nbsp;click left edge</td><td>back</td></tr>
+  <tr><td>shift + ← / →</td><td>previous / next slide, skipping builds</td></tr>
+  <tr><td>home / end</td><td>first / last slide</td></tr>
+  <tr><td>f</td><td>fullscreen</td></tr>
+  <tr><td>n</td><td>speaker notes on this screen (rehearsal)</td></tr>
+  <tr><td>p</td><td>presenter window: notes, next slide, timer. Put it on your laptop screen; keys work in either window</td></tr>
+  <tr><td>o</td><td>overview of all slides (click to jump)</td></tr>
+  <tr><td>b</td><td>pull the brake (recommendations slide)</td></tr>
+  <tr><td>? / h &nbsp;esc</td><td>this help / close</td></tr>
+  <tr><td>URL</td><td>#5 opens slide 5; #5.2 opens slide 5 at build 2</td></tr>
+</table></div>
+<div id="over" class="ov"><h3>Slides</h3><div class="grid"></div></div>
+<script>
+// =====================================================================================
+// HEADLINES for slide 2. His slide reads "Recent Headlines – ???", so none are filled in.
+// Add up to six real headlines here, exactly as published, e.g.
+//   { source: 'Outlet name', title: 'Headline text exactly as published', date: 'Nov 2026' },
+// While this list is empty the slide shows clearly-marked placeholder cards.
+// =====================================================================================
+const HEADLINES = [
+];
+
+(() => {
+'use strict';
+// ------------------------------------------------------------------ utilities
+const W = 1920, H = 1080;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const eout = t => { t = clamp(t); return 1 - (1 - t) ** 3; };
+const einout = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2; };
+const eback = t => { t = clamp(t); const c = 1.6; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+const RAMP = [[0, 74, 60, 62], [0.3, 140, 64, 66], [0.6, 255, 107, 107], [0.85, 255, 209, 102], [1, 255, 244, 220]];
+function heat(h) {
+  h = clamp(h); let i = 1;
+  while (h > RAMP[i][0]) i++;
+  const a = RAMP[i - 1], b = RAMP[i], t = (h - a[0]) / (b[0] - a[0]);
+  return [mix(a[1], b[1], t), mix(a[2], b[2], t), mix(a[3], b[3], t)];
+}
+const COOL = [154, 185, 212], GREY = [150, 150, 156], WHITE = [255, 255, 255], CORAL = [255, 107, 107], GOLD = [255, 209, 102], PAPER = [236, 236, 240], INK = [26, 26, 26];
+const mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a < 0 ? 0 : a > 1 ? 1 : a})`;
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646); }
+const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+if (!ctx.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(+r || 0, w / 2, h / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+  };
+}
+let SA = 1;                                   // alpha of the scene being drawn (cross-fades)
+const ga = a => { ctx.globalAlpha = SA * a; };
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function sq(x, y, s, c, a = 1, r = .16) {
+  if (s <= .3 || a <= .004) return;
+  ctx.fillStyle = rgba(c, a);
+  if (s > 6) { rr(x - s / 2, y - s / 2, s, s, s * r); ctx.fill(); }
+  else ctx.fillRect(x - s / 2, y - s / 2, s, s);
+}
+function sqo(x, y, s, c, a, lw = 2, r = .16) { if (a <= .004 || s <= 0) return; ctx.lineWidth = lw; ctx.strokeStyle = rgba(c, a); rr(x - s / 2, y - s / 2, s, s, s * r); ctx.stroke(); }
+function glow(x, y, R, c, a) {
+  if (a <= .003 || R <= 1) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+  g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+  ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+}
+function label(txt, x, y, o = {}) {
+  const { size = 22, weight = 400, c = WHITE, a = .6, align = 'left', base = 'middle', italic = false, font = 'Rubik' } = o;
+  if (a <= .004) return;
+  ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}, system-ui, sans-serif`;
+  ctx.fillStyle = rgba(c, a); ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(txt, x, y);
+}
+function line(x1, y1, x2, y2, c, a, w = 2, dash) {
+  if (a <= .004) return;
+  ctx.strokeStyle = rgba(c, a); ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+}
+function head(x, y, ang, s, c, a) {          // filled arrowhead pointing along ang
+  if (a <= .004) return;
+  ctx.fillStyle = rgba(c, a); ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - s * Math.cos(ang - .42), y - s * Math.sin(ang - .42));
+  ctx.lineTo(x - s * Math.cos(ang + .42), y - s * Math.sin(ang + .42));
+  ctx.closePath(); ctx.fill();
+}
+const bez = (p0, p1, p2, p3, u) => { const v = 1 - u; return [v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0], v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1]]; };
+function hop(x1, y1, x2, y2, lift, p, c, a, w = 2) {
+  const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - lift;
+  const pt = u => [(1 - u) ** 2 * x1 + 2 * (1 - u) * u * cx + u * u * x2, (1 - u) ** 2 * y1 + 2 * (1 - u) * u * cy + u * u * y2];
+  p = clamp(p);
+  if (a > .004 && p > 0) {
+    ctx.strokeStyle = rgba(c, a); ctx.lineWidth = w; ctx.beginPath();
+    for (let j = 0; j <= 24; j++) { const [x, y] = pt(p * j / 24); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  return pt(p);
+}
+// animated value that chases a target (for builds that can be stepped backwards)
+const chase = (v, target, dt, up = 1, down = 3) => target > v ? Math.min(target, v + dt / up) : Math.max(target, v - dt * down);
+
+// ------------------------------------------------------------------ the square pool
+// A shared set of squares that morph between formations as slides change (the 25 researchers travel between slides).
+const NP = 64, P = [];
+for (let i = 0; i < NP; i++) P.push({ x: W / 2, y: H / 2, s: 0, a: 0, c: [74, 60, 62], tx: W / 2, ty: H / 2, ts: 0, ta: 0, tc: [74, 60, 62], k: 5, w: 0 });
+function setp(i, x, y, s, c, a = 1, o = {}) {
+  const p = P[i];
+  p.tx = x; p.ty = y; p.ts = s; p.tc = c; p.ta = a;
+  if (o.k != null) p.k = o.k;
+  if (o.w != null) p.w = o.w;
+  if (o.from) { const f = o.from; p.x = f[0]; p.y = f[1]; p.s = f[2] ?? 0; p.a = f[3] ?? 0; }
+}
+function park(from = 0) { for (let i = from; i < NP; i++) { const p = P[i]; p.ts = 0; p.ta = 0; p.k = 7; p.w = 0; } }
+function updatePool(dt) {
+  for (const p of P) {
+    if (p.w > 0) { p.w -= dt; continue; }
+    const f = 1 - Math.exp(-dt * p.k);
+    p.x += (p.tx - p.x) * f; p.y += (p.ty - p.y) * f; p.s += (p.ts - p.s) * f; p.a += (p.ta - p.a) * f;
+    const c = p.c, t = p.tc;
+    c[0] += (t[0] - c[0]) * f; c[1] += (t[1] - c[1]) * f; c[2] += (t[2] - c[2]) * f;
+  }
+}
+function drawPool() { for (const p of P) if (p.a > .01 && p.s > .4) sq(p.x, p.y, p.s, p.c, p.a); }
+
+// ------------------------------------------------------------------ METR chart (his slides 7, 8, 12, 13)
+// Numbers read off his chart images (pixel-measured). Early points sit on the axis at this scale.
+const METR = {
+  pub: [[2019.12, 0, 'GPT-2'], [2020.40, 0], [2022.20, 0], [2023.20, 0, 'GPT-4'], [2023.85, 0], [2024.36, .1], [2024.93, .6],
+        [2025.60, 3.0], [2025.90, 4.6], [2026.10, 6.4], [2026.29, 8.4], [2026.31, 11.1], [2026.40, 11.9], [2026.44, 15.6],
+        [2026.56, 20.0], [2026.67, 30.2], [2026.67, 40.3]],
+  int: [[2026.15, 10.0], [2026.25, 14.8, 'Mythos Preview'], [2026.52, 30.3], [2026.60, 39.6], [2026.69, 52.1], [2026.72, 55.8]],
+  // fitted lines as drawn on his slides
+  fit: t => 6.14 * Math.exp(2.226 * (t - 2026)),           // public models, solid; dashed extension to 80 h
+  trend: t => 1.51 * Math.exp(1.155 * (t - 2025.605)),     // "2025 trend"
+  fint: t => 16.98 * Math.exp(3.07 * (t - 2026.305)),      // Anthropic internal, dotted
+};
+function drawChart(st, t) {
+  const X0 = 230, X1 = 1450, Y0 = 905, Y1 = 262;
+  const d = ease(st.dom), xmax = mix(2028, 2026.87, d), ymax = mix(80, 72, d);
+  const X = yr => X0 + (yr - 2019) / (xmax - 2019) * (X1 - X0), Y = h => Y0 - h / ymax * (Y0 - Y1);
+  const ap = st.ap;
+  // grid + axes
+  for (const g of [0, 20, 40, 60, 80]) {
+    const a = g === 80 ? 1 - d : 1;
+    if (g > 0) line(X0, Y(g), X1, Y(g), WHITE, .07 * ap * a, 1.5);
+    label(String(g), X0 - 22, Y(g), { size: 24, a: .5 * ap * a, align: 'right', font: 'ui-monospace, Consolas, monospace' });
+  }
+  line(X0, Y0, X1, Y0, WHITE, .35 * ap, 2); line(X0, Y0, X0, Y(ymax), WHITE, .35 * ap, 2);
+  for (let yr = 2019; yr <= 2028; yr++) {
+    const a = yr <= xmax + .001 ? 1 : 0;
+    if (!a) continue;
+    line(X(yr), Y0, X(yr), Y0 + 9, WHITE, .35 * ap, 2);
+    label(String(yr), X(yr), Y0 + 34, { size: 24, a: .5 * ap, align: 'center', font: 'ui-monospace, Consolas, monospace' });
+  }
+  ctx.save(); ctx.translate(X0 - 92, (Y0 + Y1) / 2); ctx.rotate(-Math.PI / 2);
+  label('Task length at 50% success (hours)', 0, 0, { size: 25, a: .62 * ap, align: 'center' }); ctx.restore();
+  const sy = 2019 + ease(st.pts) * 7.75;           // sweep year
+  ctx.save(); rr(X0 - 30, Y(ymax) - 6, X1 - X0 + 70, Y0 - Y(ymax) + 16, 0); ctx.clip();
+  // 2025 trend (grey, dashed)
+  if (st.trend > 0) {
+    const te = 2019 + st.trend * 7.85;
+    ctx.beginPath(); for (let u = 2019; u <= te; u += .02) { const x = X(u), y = Y(METR.trend(u)); u === 2019 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.setLineDash([14, 10]); ctx.strokeStyle = rgba(GREY, .8 * ap); ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
+  }
+  // projection (dashed extension of the fitted line)
+  const pa = st.proj * (1 - d);
+  if (pa > .01) {
+    const pe = 2026.67 + clamp(st.projDraw) * (2027.155 - 2026.67);
+    ctx.beginPath(); for (let u = 2026.67; u <= pe; u += .004) { const x = X(u), y = Y(METR.fit(u)); u === 2026.67 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.setLineDash([16, 11]); ctx.strokeStyle = rgba(PAPER, .85 * pa * ap); ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]);
+    if (st.projDraw > .02 && st.projDraw < 1) glow(X(pe), Y(METR.fit(pe)), 60, WHITE, .3 * pa);
+  }
+  // public fit (solid)
+  const fe = Math.min(sy, 2026.67);
+  if (fe > 2024.3) {
+    ctx.beginPath(); for (let u = 2024.3; u <= fe; u += .01) { const x = X(u), y = Y(METR.fit(u)); u === 2024.3 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.strokeStyle = rgba(PAPER, .92 * ap); ctx.lineWidth = 5; ctx.stroke();
+  }
+  // Anthropic internal (dotted)
+  if (st.intl > 0) {
+    const ie = 2026.13 + st.intl * .6;
+    ctx.beginPath(); for (let u = 2026.13; u <= Math.min(ie, 2026.725); u += .004) { const x = X(u), y = Y(METR.fint(u)); u === 2026.13 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.setLineDash([3, 9]); ctx.lineCap = 'round'; ctx.strokeStyle = rgba(CORAL, .95 * ap); ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
+  }
+  ctx.restore();
+  // points
+  for (const [yr, h] of METR.pub) {
+    if (yr > sy) continue;
+    const q = eback((sy - yr) / .18), x = X(yr), y = Y(h);
+    sq(x, y, 22 * q, INK, ap, .5); sq(x, y, 16 * q, PAPER, ap, .5);
+  }
+  if (st.intl > 0) {
+    const ie = 2026.12 + st.intl * .64;
+    for (const [yr, h] of METR.int) {
+      if (yr > ie) continue;
+      const q = eback((ie - yr) / .05), x = X(yr), y = Y(h);
+      glow(x, y, 34, CORAL, .35 * ap * q);
+      sq(x, y, 22 * q, INK, ap, .5); sq(x, y, 16 * q, CORAL, ap, .5);
+    }
+  }
+  // annotations
+  const la = ap * clamp((sy - 2019.3) / .4);
+  line(X(2019.12) + 4, Y0 - 8, X(2019.12) + 22, Y0 - 62, WHITE, .4 * la, 1.5);
+  label('GPT-2', X(2019.12) + 2, Y0 - 86, { size: 28, a: .8 * la });
+  const lb = ap * clamp((sy - 2023.3) / .4);
+  line(X(2023.2) + 4, Y0 - 8, X(2023.2) + 22, Y0 - 62, WHITE, .4 * lb, 1.5);
+  label('GPT-4', X(2023.2) + 2, Y0 - 86, { size: 28, a: .8 * lb });
+  const RX = X1 + 40;
+  const pubA = ap * clamp((sy - 2026.4) / .3);
+  const pubY = mix(Y(33), Y(35), d);
+  label('Public models', RX, pubY - 18, { size: 30, weight: 500, a: .95 * pubA });
+  label('(measured)', RX, pubY + 18, { size: 25, a: .5 * pubA });
+  if (pa > .01) {
+    const a = pa * ap * clamp((st.projDraw - .5) * 2);
+    label('Projection', RX + 30, Y(72) - 16, { size: 30, weight: 500, a: .8 * a });
+    label('(if trend continues)', RX + 30, Y(72) + 20, { size: 25, a: .5 * a });
+  }
+  if (st.trend > 0) {
+    const a = ap * clamp((st.trend - .8) * 5);
+    label('2025 trend', RX, Y(7.4), { size: 30, weight: 500, c: GREY, a: .95 * a });
+  }
+  if (st.intl > 0) {
+    const a = ap * clamp((st.intl - .7) * 3.3);
+    sq(X(2026.73), Y(68), 16, CORAL, a, .5);
+    label('Anthropic internal', RX, Y(68) - 2, { size: 30, weight: 500, c: CORAL, a });
+    label('(estimated)', RX, Y(68) + 34, { size: 25, a: .5 * a });
+    const m = ap * clamp((st.intl - .35) * 3);
+    line(X(2026.25) - 14, Y(14.8) + 2, X(2025.6), Y(22.5), WHITE, .45 * m, 1.5);
+    label('Mythos Preview', X(2025.6) - 4, Y(24.6), { size: 27, a: .85 * m, align: 'right' });
+  }
+  return { X, Y };
+}
+
+// ------------------------------------------------------------------ slides
+const scenes = [
+
+// 1 ---------------------------------------------------------------- title  [his slide 1]
+{
+  title: 'When AI Builds Itself: Recursive Self-Improvement',
+  notes: `I’m Severin Field, with the AI Policy Network. This past year I interviewed 25 research scientists at OpenAI, Anthropic, Google DeepMind, Meta, Princeton, UC Berkeley and Stanford about one idea: AI that builds the next, more powerful version of itself. Not long ago that was science fiction. Today it is an explicit goal of the leading AI companies.`,
+  html: `
+  <h1 class="b r" style="left:930px;top:300px;width:960px;--d:.3">When AI Builds Itself:</h1>
+  <h1 class="b r grad" style="left:930px;top:410px;width:960px;--d:.55">Recursive<br>Self-Improvement</h1>
+  <p class="b r lead" style="left:934px;top:680px;width:900px;--d:1;color:#fff;font-weight:400">Severin Field</p>
+  <p class="b r small" style="left:934px;top:734px;width:900px;--d:1.15;font-size:28px">AI Policy Network</p>
+  <p class="b r hint" style="left:934px;top:990px;width:900px;--d:3">→ &nbsp;to begin &nbsp;·&nbsp; ? for keys</p>`,
+  init() {
+    this.K = 38;
+  },
+  draw(t) {
+    // a spiral staircase (after his title image): each step is laid faster than the last, and heats as it climbs
+    const K = this.K, cx = 450, yb = 900, R1 = 105, R2 = 265, tilt = .3, D = .37, hs = 20, phi = t * .14;
+    const birth = n => .2 + 4.6 * (1 - Math.pow(n + 1, -.7)) / (1 - Math.pow(K, -.7));
+    const ap = eout(t / 1.2);
+    const Pp = (r, th, y) => [cx + r * Math.cos(th), y + r * tilt * Math.sin(th)];
+    ctx.lineWidth = 1.5;
+    for (const rr2 of [R2 + 20, R1 - 10]) { ctx.strokeStyle = rgba(WHITE, .07 * ap); ctx.beginPath(); ctx.ellipse(cx, yb + hs, rr2, rr2 * tilt, 0, 0, Math.PI * 2); ctx.stroke(); }
+    line(cx, yb + hs, cx, yb - K * hs - 40, WHITE, .06 * ap, 2);
+    const steps = [];
+    for (let k = 0; k < K; k++) {
+      const th0 = k * D + phi, th1 = th0 + D * .9, tm = (th0 + th1) / 2;
+      steps.push({ k, th0, th1, dep: Math.sin(tm), y: yb - k * hs, b: birth(k), h: .2 + .78 * k / (K - 1) });
+    }
+    steps.sort((a, b) => a.dep - b.dep || a.k - b.k);
+    for (const st of steps) {
+      if (t < st.b) {                 // not laid yet: a wireframe, like his drawing
+        ctx.beginPath();
+        for (let j = 0; j <= 6; j++) { const [x, yy] = Pp(R2, mix(st.th0, st.th1, j / 6), st.y); j ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }
+        for (let j = 6; j >= 0; j--) { const [x, yy] = Pp(R1, mix(st.th0, st.th1, j / 6), st.y); ctx.lineTo(x, yy); }
+        ctx.closePath(); ctx.strokeStyle = rgba(WHITE, .09 * ap); ctx.lineWidth = 1.2; ctx.stroke();
+        continue;
+      }
+      const q = clamp((t - st.b) / .5), drop = (1 - eout(q)) * -60, y = st.y + drop, a = ap * eout(q * 1.6);
+      const fresh = clamp(1 - (t - st.b) / .9), col = heat(Math.min(1, st.h + .25 * fresh));
+      const lit = .72 + .28 * Math.cos((st.th0 + st.th1) / 2 + 2.2);
+      const N = 6, outer = [], inner = [];
+      for (let j = 0; j <= N; j++) { const th = mix(st.th0, st.th1, j / N); outer.push(Pp(R2, th, y)); inner.push(Pp(R1, th, y)); }
+      // riser (front face) under the outer edge
+      if (st.dep > -.2) {
+        ctx.beginPath(); outer.forEach(([x, yy], j) => j ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy));
+        for (let j = N; j >= 0; j--) ctx.lineTo(outer[j][0], outer[j][1] + hs);
+        ctx.closePath(); ctx.fillStyle = rgba(mixc(col, INK, .55), a); ctx.fill();
+      }
+      // side face at the leading edge
+      const [ix, iy] = Pp(R1, st.th0, y), [ox, oy] = Pp(R2, st.th0, y);
+      ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(ox, oy); ctx.lineTo(ox, oy + hs); ctx.lineTo(ix, iy + hs); ctx.closePath();
+      ctx.fillStyle = rgba(mixc(col, INK, .7), a); ctx.fill();
+      // tread
+      ctx.beginPath(); outer.forEach(([x, yy], j) => j ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy));
+      for (let j = N; j >= 0; j--) ctx.lineTo(inner[j][0], inner[j][1]);
+      ctx.closePath(); ctx.fillStyle = rgba(mixc(col, INK, .7 * (1 - lit) + .1 * (1 - (st.dep + 1) / 2)), a); ctx.fill();
+      ctx.strokeStyle = rgba(mixc(col, WHITE, .3), .35 * a); ctx.lineWidth = 1.2; ctx.stroke();
+      // faint post down to the floor, as in his drawing
+      const [px, py] = Pp(R2 - 8, (st.th0 + st.th1) / 2, y);
+      line(px, py + hs, px, yb + hs + R2 * tilt * Math.sin((st.th0 + st.th1) / 2), col, .06 * a, 1);
+    }
+    const top = K - 1, thT = top * D + phi + D * .45, [tx, ty] = Pp((R1 + R2) / 2, thT, yb - top * hs);
+    if (t > birth(top)) {
+      const k = eout((t - birth(top)) / 1.5);
+      glow(tx, ty, 300, GOLD, (.16 + .05 * Math.sin(t * 2)) * k);
+      for (let j = 0; j < 3; j++) { const ph = ((t - birth(top)) / 3.6 + j / 3) % 1; sqo(tx, ty, 50 + ph * 440, GOLD, (1 - ph) ** 2.4 * .28 * k); }
+    }
+  }
+},
+
+// 2 ---------------------------------------------------------------- recent headlines  [his slide 2]
+{
+  title: 'Recent headlines',
+  notes: `[Your headlines go here: add them to HEADLINES at the top of the file.] Your slide note: “Not political.”`,
+  get html() {
+    const pos = [[150, 330, -2], [700, 300, 1.5], [1250, 340, -1], [150, 640, 1], [700, 620, -1.5], [1250, 660, 2]];
+    const items = HEADLINES.length ? HEADLINES.slice(0, 6) : pos.map(() => null);
+    return `
+    <h2 class="b r h2" style="left:150px;top:156px;width:1200px;--d:.1">Recent headlines</h2>
+    <p class="b r lead" style="left:1250px;top:176px;width:520px;--d:.4;text-align:right">Not political</p>` +
+    items.map((h, i) => {
+      const [x, y, r] = pos[i];
+      const inner = h ? `<div class="src">${h.source || ''}</div><div class="tt">${h.title || ''}</div><div class="dt">${h.date || ''}</div>`
+        : `<div class="sk" style="width:38%;height:16px;margin-top:0"></div><div class="sk" style="width:92%"></div><div class="sk" style="width:74%"></div><div class="ph-note">headline to be added</div>`;
+      return `<div class="b r hl" style="left:${x}px;top:${y}px;transform-origin:50% 50%;rotate:${r}deg;--d:${.5 + i * .12}">${inner}</div>`;
+    }).join('');
+  },
+  draw(t) {
+    const ap = eout(t / 1.5);
+    glow(960, 560, 700, CORAL, .045 * ap);
+  }
+},
+
+// 3 ---------------------------------------------------------------- the interviews (connective)
+{
+  title: 'I interviewed 25 research scientists',
+  steps: 1,
+  notes: `This past year, I interviewed 25 research scientists at OpenAI, Anthropic, Google DeepMind, Meta, Princeton, UC Berkeley and Stanford about AI systems being used to automate the process of AI research itself. I call this recursive self-improvement: an AI system good enough at AI development that it can design the next, more powerful version of itself, and so on. [Build] Using AI to build its successor has become an official plan at Anthropic and OpenAI. They say this plainly.`,
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:150px">the interviews</div>
+  <h2 class="b r h2" style="left:120px;top:196px;width:900px;--d:.1">I interviewed 25 research scientists.</h2>
+  <p class="b r small" style="left:120px;top:366px;width:860px;--d:.35;font-size:26px">OpenAI · Anthropic · Google DeepMind · Meta · Princeton · UC Berkeley · Stanford</p>
+  <p class="b r lead" data-s="1" style="left:120px;top:520px;width:900px"><span class="g" style="font-weight:500">Recursive self-improvement (RSI):</span> an AI system good enough at AI development that it can design the next, more powerful version of itself, and so on.</p>
+  <p class="b r body c" data-s="1" style="left:120px;top:800px;width:900px;--d:.6">An official plan at Anthropic and OpenAI.</p>`,
+  enter(s) { this.apply(s, true); },
+  onStep(s) { this.apply(s, false); },
+  apply(s, first) {
+    for (let i = 0; i < 25; i++) {
+      const r = Math.floor(i / 5), c = i % 5;
+      setp(i, 1450 + (c - 2) * 104, 300 + r * 104, 74, COOL, s >= 1 ? .45 : .95, { k: first ? 5 : 4, w: first ? .25 + hash(i) * .8 : 0 });
+    }
+    park(25);
+  },
+  draw(t, dt) {
+    const ap = eout(t / 1);
+    label('25 researchers', 1450, 790, { size: 22, a: .4 * ap, align: 'center' });
+    if (this.s >= 1) {
+      // a model building its successor, each one larger: the definition, drawn
+      const k = eout((t - this.ts) / .8), c = (t - this.ts) % 7;
+      const xs = [1160, 1300, 1480, 1720], ss = [40, 62, 92, 132], y = 930;
+      for (let j = 0; j < 4; j++) {
+        const born = .3 + j * 1.1, q = (c - born) / .5;
+        if (j > 0 && c > born - .7) hop(xs[j - 1] + ss[j - 1] / 2, y - ss[j - 1] / 2, xs[j] - ss[j] / 2, y - ss[j] / 2, 40, (c - born + .7) / .7, heat(.5 + .12 * j), .5 * k);
+        if (q > 0) sq(xs[j], y, ss[j] * eback(q), heat(.4 + .17 * j), k * (1 - ease((c - 6.3) / .7)));
+      }
+    }
+  }
+},
+
+// 4 ---------------------------------------------------------------- what the 25 saw  [his slide 3]
+{
+  title: 'What the 25 saw',
+  steps: 3,
+  notes: [
+    `Researchers disagreed on timelines, but a consistent story emerged about what’s coming. Phase one, the research speedup tool: AI systems that are very good at coding, like Claude Code or Codex, but still require human oversight.`,
+    `Phase two, the collaborator: AI good enough at machine learning to meaningfully contribute to scientific discovery. Humans guide the high-level research goals; AI makes design decisions and poses new problems.`,
+    `Phase three, full automation: AI systems independently execute complete research cycles. The key characteristic: human oversight becomes a bottleneck, so removing human guidance, suggestions or oversight improves the results.`,
+    `And then: question marks. After this point, predictions diverged. Pessimists argue that once removing human oversight improves results, the incentive is to remove humans from the loop entirely. Optimists argue humans could still set goals and benefit from the gains. But many in both camps expect systems improving themselves faster than anyone can evaluate.`],
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:100px">the path researchers described</div>
+  <h2 class="b r h2" style="left:120px;top:146px;width:800px;--d:.1">What the 25 saw</h2>
+  <div class="b r ph ui" data-go="0" style="left:126px;top:300px;--d:.2"><span>1.</span>Speedup tool</div>
+  <div class="b r ph ui" data-go="1" data-s="1" style="left:126px;top:390px"><span>2.</span>Collaborator</div>
+  <div class="b r ph ui" data-go="2" data-s="2" style="left:126px;top:480px"><span>3.</span>Full automation</div>
+  <div class="b r ph ui" data-go="3" data-s="3" style="left:126px;top:570px"><span>4.</span>???</div>
+  <p class="b r body" data-o="0" style="left:126px;top:720px;width:700px;--d:.4">Coding assistants that are very good at coding, but still require human oversight.</p>
+  <p class="b r body" data-o="1" style="left:126px;top:720px;width:700px;--d:.3">AI meaningfully contributes to scientific discovery. Humans guide high-level research goals; AI makes design decisions and poses new problems.</p>
+  <p class="b r body" data-o="2" style="left:126px;top:720px;width:700px;--d:.3">AI independently executes complete research cycles. Human oversight becomes a bottleneck: removing it <em>improves</em> the results.</p>
+  <p class="b r body" data-o="3" style="left:126px;top:720px;width:700px;--d:.3"><span class="c">After this point, predictions diverged.</span> Many in both camps expect systems improving themselves faster than anyone can evaluate.</p>`,
+  BOX: [1060, 220, 690, 360], PILL: [1235, 800, 340, 96],
+  enter(s) { this.v = [0, 0, 0, 0]; this.puls = []; this.acc = 0; this.flash = 0; this.cyc = 0; this.apply(s, true); },
+  onStep(s) { this.apply(s, false); this.cyc = 0; },
+  apply(s, first) {
+    const [bx, by] = this.BOX;
+    const nAI = [1, 6, 12, 12][s];
+    // humans: pool 0,1 (the researchers walk in from the previous slide)
+    for (let i = 0; i < 2; i++) setp(i, bx + 290 + i * 70, by + 278, 52, COOL, s >= 3 ? .55 : .95, { k: first ? 3.5 : 5, w: 0 });
+    for (let j = 0; j < 12; j++) {
+      const r = Math.floor(j / 6), c = j % 6, on = j < nAI;
+      const x = bx + 290 + c * 70, y = by + 88 + r * 72;
+      setp(2 + j, x, y, on ? (s === 0 ? 34 : 52) : 0, heat(s === 0 ? .38 : s === 1 ? .52 : .62), on ? 1 : 0, { k: 4, w: on ? (first ? .4 : 0) + j * .06 : 0 });
+    }
+    park(14);
+  },
+  frame(t, dt) {
+    if (this.s >= 3) {           // the loop speeds itself up: AIs heat towards gold
+      const hcol = heat(.62 + .38 * clamp(this.cyc / 5));
+      for (let j = 0; j < 12; j++) { P[2 + j].tc = hcol; }
+    }
+  },
+  path(u) {                       // closed loop: box -> "do" -> research -> "makes better AIs" -> box
+    const [bx, by, bw, bh] = this.BOX, [px, py, pw, ph] = this.PILL;
+    const A0 = [bx + bw + 6, by + bh / 2 + 30], A1 = [bx + bw + 190, by + bh / 2 + 30], A2 = [px + pw + 170, py + ph / 2], A3 = [px + pw + 8, py + ph / 2];
+    const C0 = [px - 8, py + ph / 2], C1 = [px - 210, py + ph / 2], C2 = [bx - 170, by + bh / 2 + 30], C3 = [bx - 6, by + bh / 2 + 30];
+    u = ((u % 1) + 1) % 1;
+    if (u < .34) return [...bez(A0, A1, A2, A3, u / .34), 1];
+    if (u < .44) { const q = (u - .34) / .1; return [mix(A3[0], C0[0], q), A3[1], 0]; }
+    if (u < .78) return [...bez(C0, C1, C2, C3, (u - .44) / .34), 1];
+    const q = (u - .78) / .22; return [mix(C3[0], A0[0], q), C3[1], 0];
+  },
+  draw(t, dt) {
+    const s = this.s, ap = eout(t / .9), [bx, by, bw, bh] = this.BOX, [px, py, pw, ph] = this.PILL;
+    for (let k = 0; k < 4; k++) this.v[k] = chase(this.v[k], s >= k ? 1 : 0, dt, .8, 3);
+    // keep the phase list in sync
+    this.el.querySelectorAll('.ph').forEach(e => { const g = +e.dataset.go; e.classList.toggle('act', g === s); e.classList.toggle('done', g < s); });
+    // loop arrows
+    const hot = heat(.5 + .1 * s);
+    const A0 = [bx + bw + 6, by + bh / 2 + 30], A1 = [bx + bw + 190, by + bh / 2 + 30], A2 = [px + pw + 170, py + ph / 2], A3 = [px + pw + 8, py + ph / 2];
+    const C0 = [px - 8, py + ph / 2], C1 = [px - 210, py + ph / 2], C2 = [bx - 170, by + bh / 2 + 30], C3 = [bx - 6, by + bh / 2 + 30];
+    const dp = eout((t - .3) / 1.2);
+    for (const [Q0, Q1, Q2, Q3] of [[A0, A1, A2, A3], [C0, C1, C2, C3]]) {
+      ctx.beginPath();
+      for (let j = 0; j <= 60 * dp; j++) { const [x, y] = bez(Q0, Q1, Q2, Q3, j / 60); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = rgba(hot, .8 * ap); ctx.lineWidth = 5; ctx.stroke();
+      if (dp >= 1) { const [x1, y1] = bez(Q0, Q1, Q2, Q3, .96); head(Q3[0], Q3[1], Math.atan2(Q3[1] - y1, Q3[0] - x1), 30, hot, .95 * ap); }
+    }
+    label('do', 1822, (by + bh / 2 + py) / 2 + 40, { size: 34, a: .8 * ap });
+    label('makes', 978, (by + bh / 2 + py) / 2 + 10, { size: 34, a: .8 * ap, align: 'right' });
+    label('better AIs', 978, (by + bh / 2 + py) / 2 + 52, { size: 34, a: .8 * ap, align: 'right' });
+    // the box and the pill
+    const fl = this.flash; this.flash = Math.max(0, fl - dt * 2.5);
+    if (fl > 0) glow(bx + bw / 2 + 120, by + 120, 340, GOLD, .18 * fl);
+    ctx.lineWidth = 3; ctx.strokeStyle = rgba(WHITE, .5 * ap); rr(bx, by, bw, bh, 36); ctx.stroke();
+    ctx.fillStyle = rgba([22, 22, 24], ap); rr(px, py, pw, ph, 48); ctx.fill();
+    ctx.strokeStyle = rgba(WHITE, .5 * ap); rr(px, py, pw, ph, 48); ctx.stroke();
+    label('AI research', px + pw / 2, py + ph / 2 + 2, { size: 38, weight: 500, a: .95 * ap, align: 'center' });
+    label('AIs', bx + 50, by + 124, { size: 38, weight: 500, a: .9 * ap });
+    label('Humans', bx + 50, by + 278, { size: 38, weight: 500, a: .9 * ap });
+    // pulses run the loop; each lap "makes better AIs"
+    const speed = [.13, .19, .3][Math.min(s, 2)];
+    if (s < 3) {
+      const n = [1, 2, 3][s];
+      this.lap = (this.lap || 0) + dt * speed;
+      if (Math.floor(this.lap) !== Math.floor(this.lap - dt * speed)) this.flash = s >= 1 ? .7 : .35;
+      for (let j = 0; j < n; j++) {
+        const [x, y, vis] = this.path(this.lap + j / n);
+        if (vis) glow(x, y, 40, heat(.85), .3 * ap);
+        if (vis) sq(x, y, 18, heat(.9), ap);
+      }
+    } else {
+      // phase 4: the lap time shrinks every lap (hyperbolic), then the cycle restarts
+      this.cyc += dt;
+      const T = 6.2, c = this.cyc % (T + 2.2);
+      const lapsDone = c < T ? -Math.log(1 - c / (T + .0001)) * 2.2 : 99;
+      const n = 3 + Math.min(18, Math.floor(lapsDone * 2));
+      if (Math.floor(lapsDone) !== Math.floor(this.prevL || 0) && c < T) this.flash = 1;
+      this.prevL = lapsDone;
+      const blaze = c >= T ? 1 - ease((c - T - 1.2) / 1) : clamp(lapsDone / 9);
+      if (c < T) for (let j = 0; j < n; j++) {
+        for (let tail = 0; tail < 4; tail++) {
+          const [x, y, vis] = this.path(lapsDone + j / n - tail * .006 * (1 + lapsDone));
+          if (vis) sq(x, y, 18 - tail * 3, heat(.9), ap * (tail ? .3 : 1));
+        }
+      }
+      // the whole loop glows as laps blur together
+      ctx.lineWidth = 10; ctx.strokeStyle = rgba(GOLD, .5 * blaze * ap);
+      for (const [Q0, Q1, Q2, Q3] of [[A0, A1, A2, A3], [C0, C1, C2, C3]]) {
+        ctx.beginPath(); for (let j = 0; j <= 40; j++) { const [x, y] = bez(Q0, Q1, Q2, Q3, j / 40); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+      }
+      glow(bx + bw / 2, (by + py) / 2 + 100, 700, GOLD, .12 * blaze * ap);
+      const qa = eout((t - this.ts) / 1.2) * ap;
+      label('???', bx + bw / 2 - 40, py - 120, { size: 110, weight: 500, c: GOLD, a: .9 * qa, align: 'center' });
+    }
+  }
+},
+
+// 5 ---------------------------------------------------------------- foothills of RSI  [his slide 4]
+{
+  title: 'Foothills of RSI',
+  steps: 5,
+  notes: [
+    `We’re in the foothills of recursive self-improvement. 2022: ChatGPT.`,
+    `2024: reasoning models.`,
+    `December 2026: coding and research is being automated by fleets of millions of agents.`,
+    `26% of Anthropic’s AI R&D is led by its own AI. Led, not assisted.`,
+    `OpenAI: $23,000 per person. [your context here]`,
+    `And METR: “2x the pace of progress at Anthropic.”`],
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:92px">where we are</div>
+  <h2 class="b r h2" style="left:120px;top:138px;width:900px;--d:.1">Foothills of RSI</h2>
+  <div class="b r" style="left:236px;top:368px;width:300px;--d:.6"><div class="g" style="font-size:30px;font-weight:500">2022</div><div style="font-size:32px">ChatGPT</div></div>
+  <div class="b r" data-s="1" style="left:700px;top:300px;width:400px"><div class="g" style="font-size:30px;font-weight:500">2024</div><div style="font-size:32px">reasoning models</div></div>
+  <div class="b r" data-s="2" style="left:1100px;top:150px;width:640px"><div class="g" style="font-size:30px;font-weight:500">December 2026</div><div style="font-size:32px;line-height:1.25">Coding and research is being automated by fleets of millions of agents</div></div>
+  <div class="b r" data-s="3" style="left:300px;top:770px;width:430px"><div class="big g">26%</div><p class="body" style="margin:14px 0 0;font-size:28px">of Anthropic’s AI R&amp;D is <strong>led</strong> by its own AI.</p></div>
+  <div class="b r" data-s="4" style="left:830px;top:770px;width:440px"><div class="who">OpenAI</div><div class="big" style="white-space:nowrap;font-size:76px">$23,000<span style="font-weight:400;color:rgba(255,255,255,.6);font-size:48px"> / person</span></div></div>
+  <div class="b r" data-s="5" style="left:1360px;top:770px;width:470px"><div class="who">METR</div><p class="body" style="margin:0;font-size:34px;line-height:1.3;color:#fff">“<span class="g">2x</span> the pace of progress at Anthropic”</p></div>`,
+  M: [[330, 0], [820, 1], [1330, 2]],
+  ground(x) {
+    const u = clamp(x / 1480);
+    let y = 700 - 150 * Math.pow(u, 1.35) - 18 * Math.sin(x / 95) - 10 * Math.sin(x / 41 + 1.3);
+    if (x > 1440) y -= Math.pow((x - 1440) / 480, 2.1) * 640;
+    return y;
+  },
+  init() {
+    const r = rng(5); this.ag = [];
+    for (let i = 0; i < 2600; i++) this.ag.push({ x: 980 + r() * 900, o: r(), v: 18 + r() * 70, s: 2 + r() * 2.6, h: .55 + r() * .4, ph: r() * 6.28 });
+  },
+  enter(s) { this.cx = this.M[Math.min(s, 2)][0]; this.sw = s >= 2 ? 1 : 0; this.wf = s >= 3 ? 26 : 0; this.terr = null; park(0); },
+  terrain() {                           // pre-render the hills of squares once per resolution
+    if (this.terr && this.terr.sc === SC) return this.terr.c;
+    const c = document.createElement('canvas'); c.width = Math.round(W * SC); c.height = Math.round(H * SC);
+    const g = c.getContext('2d'); g.scale(SC, SC);
+    const cell = 16, s = 12, base = 722;
+    for (let x = 8; x < W; x += cell) {
+      const top = this.ground(x);
+      for (let y = base; y > top - cell / 2 && y > -20; y -= cell) {
+        const h = clamp((base - y) / 640);
+        const fog = x > 1440 ? clamp(1 - (base - y - 200) / 500) : 1;
+        g.fillStyle = rgba(heat(.12 + .55 * h), (.22 + .5 * h) * (.35 + .65 * fog));
+        g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, 2.4); g.fill();
+      }
+    }
+    this.terr = { sc: SC, c }; return c;
+  },
+  draw(t, dt) {
+    const s = this.s, ap = eout(t / 1);
+    ctx.save(); ctx.globalAlpha = SA * ap; ctx.drawImage(this.terrain(), 0, 0, W, H); ctx.restore();
+    // fog over the summit: the rest of the climb is out of sight
+    const g = ctx.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, rgba([26, 26, 26], .95)); g.addColorStop(1, rgba([26, 26, 26], 0));
+    ctx.fillStyle = g; ctx.globalAlpha = SA; ctx.fillRect(1400, 0, 520, 420);
+    line(0, 731, W, 731, WHITE, .1 * ap, 2);
+    // markers
+    const marks = [[330, 0, 440], [820, 1, 378], [1330, 2, 300]];
+    for (const [x, k, ly] of marks) {
+      const a = ap * (s >= k ? eout((t - (k === s ? this.ts : -9) - .2) / .6) : 0);
+      if (a <= .01) continue;
+      const gy = this.ground(x);
+      line(x, gy - 16, x, ly + (k === 2 ? 130 : 80), WHITE, .3 * a, 1.5, [4, 6]);
+      sq(x, gy - 16, 20, GOLD, a);
+    }
+    // the climber
+    const tx = this.M[Math.min(s, 2)][0];
+    this.cx += (tx - this.cx) * (1 - Math.exp(-dt * 1.6));
+    const cy = this.ground(this.cx) - 34;
+    glow(this.cx, cy, 70, GOLD, .45 * ap); sq(this.cx, cy, 26, heat(.92), ap);
+    // fleets of millions of agents
+    this.sw = chase(this.sw, s >= 2 ? 1 : 0, dt, 2, 2);
+    if (this.sw > .01) {
+      for (const p of this.ag) {
+        p.x += p.v * dt * (1 + (p.x - 980) / 500);
+        if (p.x > 1960) p.x = 980 + Math.random() * 120;
+        const gy = this.ground(p.x), y = gy - 26 - p.o * 120 - 10 * Math.sin(t * 1.3 + p.ph);
+        const a = this.sw * ap * clamp((p.x - 980) / 160) * (.35 + .5 * p.o);
+        ctx.fillStyle = rgba(heat(p.h), a); ctx.fillRect(p.x, y, p.s, p.s);
+      }
+    }
+    // 26%: a waffle of 100 squares, 26 lit
+    if (s >= 3) {
+      const a = eout((t - (s === 3 ? this.ts : -9)) / .6) * ap, x0 = 120, y0 = 776;
+      const lit = Math.min(26, Math.floor((t - (s === 3 ? this.ts : -9)) * 22));
+      for (let i = 0; i < 100; i++) {
+        const c = i % 10, r = Math.floor(i / 10), on = i < lit;
+        sq(x0 + c * 16 + 7, y0 + r * 16 + 7, 12, on ? heat(.8) : WHITE, on ? a : .12 * a, .2);
+      }
+    }
+    // 2x the pace: two squares, one moving at twice the speed
+    if (s >= 5) {
+      const a = eout((t - (s === 5 ? this.ts : -9) - .3) / .6) * ap, x0 = 1400, x1 = 1800, ph = (t * .16) % 1;
+      line(x0, 930, x1, 930, WHITE, .1 * a, 2); line(x0, 968, x1, 968, WHITE, .1 * a, 2);
+      sq(mix(x0, x1, ph * .5), 930, 16, GREY, a); sq(mix(x0, x1, ph), 968, 16, GOLD, a);
+      label('1x', x0 - 14, 930, { size: 20, a: .45 * a, align: 'right' }); label('2x', x0 - 14, 968, { size: 20, a: .8 * a, c: GOLD, align: 'right' });
+    }
+  }
+},
+
+// 6 ---------------------------------------------------------------- the frontier is behind closed doors  [his slide 5]
+{
+  title: 'The frontier is behind closed doors',
+  steps: 4,
+  notes: [
+    `One surprising finding: of the 20 participants who clearly addressed it, only 4 expected the most capable models to be released publicly. One said: “internal-only deployments might happen, and that is a big risk factor, because there’s just less information.”`,
+    `Riemann. Hugging Face. [your examples] The recent OpenAI/HuggingFace incident came from an internal-only model the public was not aware of.`,
+    `There could be an incentive flip: when AI systems can meaningfully speed up AI research, keeping AI R&D capabilities internal becomes more valuable than selling AI products. Some envisioned a race to secure a durable lead.`,
+    `Inside the labs, models are run in weird ways ordinary customers don’t.`,
+    `So RSI may kick off behind closed doors.`],
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:92px">internal deployment</div>
+  <h2 class="b r h2" style="left:120px;top:138px;width:1700px;--d:.1">The frontier is behind closed doors</h2>
+  <div class="b r bl" style="left:120px;top:310px;width:980px;--d:.4"><span class="g">4 of 20</span> researchers expected the most capable models to be released publicly</div>
+  <div class="b r bl" data-s="1" style="left:120px;top:460px;width:980px">Riemann, Hugging Face<span class="sub">The recent OpenAI/HuggingFace incident came from an internal-only model the public was not aware of.</span></div>
+  <div class="b r bl" data-s="2" style="left:120px;top:618px;width:980px">“Incentive flip”<span class="sub">When AI can meaningfully speed up AI research, keeping AI R&amp;D capabilities internal could become more valuable than selling AI products.</span></div>
+  <div class="b r bl" data-s="3" style="left:120px;top:776px;width:980px">Run in weird ways ordinary customers don’t</div>
+  <div class="b r bl hot" data-s="4" style="left:120px;top:880px;width:1000px;font-size:48px;font-weight:500;color:#ff6b6b">RSI may kick off behind closed doors</div>`,
+  enter(s) {
+    this.dust = []; this.acc = 0; this.surge = s >= 4 ? 1 : 0; this.cyc = 0;
+    // 20 researchers: 4 expected public release
+    for (let i = 0; i < 20; i++) {
+      const pub = i >= 16;
+      setp(i, 1190 + i * 33 + (pub ? 24 : 0), 300, 24, pub ? PAPER : COOL, pub ? .95 : .4, { k: 4, w: .3 + i * .03 });
+    }
+    park(20);
+  },
+  draw(t, dt) {
+    const ap = eout(t / 1.2), DX = 1290, DY = 410, DW = 280, DH = 520, FY = DY + DH, sx = DX + DW;
+    label('expected public release', 1190 + 16 * 33 + 24 + 50, 260, { size: 19, a: .55 * ap, align: 'center' });
+    label('the 20 who addressed it', 1180, 344, { size: 19, a: .35 * ap });
+    this.surge = chase(this.surge, this.s >= 4 ? 1 : 0, dt, 1.2, 2);
+    // surge: light behind the door brightens in pulses that come faster and faster, then resets
+    let I = (.6 + .15 * Math.sin(t * .9)) * ap, env = 0;
+    if (this.surge > 0) {
+      this.cyc += dt; const T = 5.5, c = this.cyc % (T + 1.6);
+      const ph = c < T ? -Math.log(1 - c / (T + .001)) * 3 : 0;
+      env = (c < T ? Math.pow(c / T, 2) : 1 - ease((c - T) / 1.6)) * this.surge;
+      I = mix(I, ap * (.75 + .25 * Math.abs(Math.sin(ph * Math.PI)) + .9 * env), this.surge);
+    }
+    line(980 + 140, FY, 1920, FY, WHITE, .08 * ap, 2);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    let g = ctx.createLinearGradient(0, FY, 0, H);
+    g.addColorStop(0, rgba(GOLD, .28 * I)); g.addColorStop(1, rgba(GOLD, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sx, FY); ctx.lineTo(sx + 12, FY); ctx.lineTo(sx + 520, H); ctx.lineTo(sx - 110, H); ctx.closePath(); ctx.fill();
+    g = ctx.createLinearGradient(sx - 40, 0, sx + 240, 0);
+    g.addColorStop(0, rgba(GOLD, 0)); g.addColorStop(.16, rgba(GOLD, .15 * I)); g.addColorStop(1, rgba(GOLD, 0));
+    ctx.fillStyle = g; ctx.fillRect(sx - 40, DY - 20, 280, DH + 20);
+    ctx.restore();
+    ctx.fillStyle = rgba([14, 14, 14], ap); ctx.fillRect(DX, DY, DW, DH);
+    ctx.strokeStyle = rgba(WHITE, .12 * ap); ctx.lineWidth = 2; ctx.strokeRect(DX - 7, DY - 7, DW + 26, DH + 7);
+    sq(DX + DW - 36, DY + DH / 2 + 10, 10, WHITE, .14 * ap);
+    g = ctx.createLinearGradient(0, DY, 0, FY);
+    g.addColorStop(0, rgba([255, 244, 220], Math.min(1, .7 * I))); g.addColorStop(1, rgba(GOLD, Math.min(1, .95 * I)));
+    ctx.fillStyle = g; ctx.fillRect(sx, DY, 10, DH);
+    ctx.fillStyle = rgba(GOLD, Math.min(1, .55 * I)); ctx.fillRect(DX, FY - 3, DW, 3);
+    if (env > .01) {                  // the room behind the door is running hot
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      glow(sx + 4, DY + DH * .5, 380 + 200 * env, GOLD, .32 * env * ap);
+      glow(DX + DW / 2, DY - 4, 260, GOLD, .22 * env * ap);
+      ctx.fillStyle = rgba([255, 244, 220], .6 * env * ap); ctx.fillRect(DX - 2, DY - 3, DW + 14, 3);
+      ctx.restore();
+    }
+    this.acc += dt * (1 + 3 * this.surge);
+    while (this.acc > .16) { this.acc -= .16; this.dust.push({ x: sx + 6, y: DY + 50 + Math.random() * (DH - 70), vx: 25 + Math.random() * 60, vy: 8 + Math.random() * 26, life: 0, max: 3 + Math.random() * 3, s: 3 + Math.random() * 5 }); }
+    this.dust = this.dust.filter(d => d.life < d.max);
+    for (const d of this.dust) { d.life += dt; d.x += d.vx * dt; d.y += d.vy * dt; sq(d.x, d.y, d.s, heat(.8), Math.sin(Math.PI * d.life / d.max) * .7 * ap); }
+    label('inside the lab', DX + DW / 2, DY - 36, { size: 20, a: .4 * ap, align: 'center' });
+    sq(1800, FY - 20, 36, GREY, .55 * ap);
+    label('what the public sees', 1800, FY - 66, { size: 19, a: .45 * ap, align: 'center' });
+  }
+},
+
+// 7 ---------------------------------------------------------------- severe and urgent  [his slide 6]
+{
+  title: 'AI researchers say RSI is a severe and urgent risk',
+  steps: 5,
+  notes: [
+    `Here is the headline finding.`,
+    `20 of 25 identified automating AI R&D as one of the most severe and urgent risks from AI, because AI capabilities could improve much faster than our ability to oversee, steer or govern them. [Note: your brief words this “among the most severe and urgent risks”.]`,
+    `First, speed. The most common concern wasn’t a specific harm, but what RSI does to every other risk. 18 of 25 put it this way: “It just speeds up other threat models.” It compresses the time humans have to respond.`,
+    `Second, oversight: many expect systems improving themselves faster than anyone can evaluate, which is, by construction, out of human control. I flagged 17 of 25 transcripts with concern over adaptation lag.`,
+    `Third, who is in control. Six researchers expected a winner-take-all dynamic: the first company, government or AI itself to achieve recursive improvement could pull permanently ahead. As one put it, that entity gains “permanent control over the future of AI development.”`,
+    `Fourth, the feeling of being locked in a race. Companies face market pressure to build AI systems capable of AI research, regardless of whether they can do so safely or maintain meaningful oversight.`],
+  html: `
+  <h2 class="b r h2" style="left:120px;top:110px;width:1720px;--d:.05">AI researchers say RSI is a severe and urgent risk</h2>
+  <div class="b r" data-s="1" style="left:120px;top:395px;width:1700px;font-size:40px;font-weight:600"><span class="g">20/25</span> ranked the most severe and urgent AI risk</div>
+  <div class="card r" data-s="2" style="left:120px;top:520px;width:400px;height:480px"><div class="cnum">(1)</div><div class="ctitle">Speed</div><p class="csub">AI capabilities could improve much faster than our ability to oversee, steer or govern them.</p></div>
+  <div class="card r" data-s="3" style="left:548px;top:520px;width:400px;height:480px"><div class="cnum">(2)</div><div class="ctitle">Oversight</div><p class="csub">Systems improving themselves faster than anyone can evaluate.</p></div>
+  <div class="card r" data-s="4" style="left:976px;top:520px;width:400px;height:480px"><div class="cnum">(3)</div><div class="ctitle">Who is in control</div><p class="csub">The first to get there could gain “permanent control over the future of AI development.”</p></div>
+  <div class="card r" data-s="5" style="left:1404px;top:520px;width:400px;height:480px"><div class="cnum">(4)</div><div class="ctitle">Feeling of being locked in a race</div><p class="csub">Market pressure to build AI that does AI research, regardless of whether it can be done safely.</p></div>`,
+  SK: new Set([3, 9, 14, 18, 22]),
+  enter(s) { this.apply(s, true); },
+  onStep(s) { this.apply(s, false); },
+  apply(s, first) {
+    let ord = 0;
+    for (let i = 0; i < 25; i++) {
+      const hot = s >= 1 && !this.SK.has(i);
+      setp(i, 146 + i * 66, 320, 46, hot ? heat(.55 + .14 * hash(i)) : s >= 1 ? GREY : COOL, hot ? 1 : s >= 1 ? .25 : .7,
+        { k: first ? 4 : 5, w: first ? .2 + i * .03 : hot ? (ord++) * .04 : 0 });
+    }
+    park(25);
+  },
+  draw(t) {
+    const s = this.s;
+    if (s >= 1) glow(960, 320, 900, CORAL, .05 * eout((t - (s === 1 ? this.ts : -9)) / 1.5));
+    // little loops on each card, bottom area
+    const cards = [120, 548, 976, 1404], gy = 900;
+    cards.forEach((x0, i) => {
+      if (s < i + 2) return;
+      const a = eout((t - (s === i + 2 ? this.ts : -9) - .4) / .8), cx = x0 + 200;
+      if (i === 0) {                       // speed: ticks arriving faster and faster
+        const c = t % 4.5, T = 3.6;
+        for (let n = 1; n < 30; n++) { const u = 1 - Math.pow(.8, n); if (c < u * T) break; sq(x0 + 40 + u * 320, gy, Math.max(3, 18 * Math.pow(.86, n)), heat(.45 + .02 * n), a * (1 - ease((c - 4) / .5))); }
+      } else if (i === 1) {                // oversight: a watcher falls behind
+        const c = t % 5, u = c / 5, xa = x0 + 40 + 320 * Math.pow(u, 2.2) * 1.05, xo = x0 + 40 + 150 * u;
+        line(xo, gy + 22, Math.min(xa, x0 + 380), gy - 6, COOL, .25 * a, 1.5, [4, 6]);
+        sq(Math.min(xa, x0 + 380), gy - 10, 20, heat(.5 + .5 * u), a * (1 - ease((u - .92) / .08)));
+        sq(xo, gy + 26, 20, COOL, a);
+      } else if (i === 2) {                // who is in control: one pulls permanently ahead
+        const c = t % 6, u = clamp((c - 1) / 4);
+        for (let k = 0; k < 4; k++) { const big = k === 1, sz = big ? 18 + 70 * Math.pow(u, 1.6) : 18; sq(x0 + 70 + k * 85, gy - sz / 2 + 18, sz, big ? heat(.4 + .55 * u) : heat(.3), a * (1 - ease((c - 5.5) / .5))); }
+      } else {                             // locked in a race
+        for (let k = 0; k < 3; k++) {
+          const y = gy - 30 + k * 30, c = (t * .22 + k * .07) % 1, x = x0 + 40 + 330 * Math.pow(c, 1.4 + .2 * k);
+          line(x0 + 30, y, x0 + 380, y, WHITE, .06 * a, 1.5); sq(x, y, 14, heat(.45 + .4 * c), a);
+        }
+      }
+    });
+  }
+},
+
+// 8 ---------------------------------------------------------------- METR chart  [his slides 7 and 8]
+{
+  title: 'METR’s Time Horizon Benchmark',
+  steps: 3,
+  notes: [
+    `The participants kept citing METR’s task horizon benchmark as one of the best ways to measure how much independent work AI can sustain: the length of software task, in skilled-human hours, an AI agent completes with 50% success.`,
+    `Extend METR’s fitted line, if the trend continues, and it goes off this chart within months. The dashed line is my extension.`,
+    `Now the same data against the 2025 trend, which doubled roughly every 7 months. Public models have left that trend behind.`,
+    `And Anthropic’s internal models, estimated, are ahead of the public ones. Mythos Preview is marked. The frontier is behind closed doors, and it is steeper there.`],
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:72px">the measure researchers named most</div>
+  <h2 class="b r h2s" style="left:120px;top:114px;width:1500px;--d:.1">METR’s Time Horizon Benchmark</h2>
+  <p class="b r small" style="left:230px;top:990px;width:1500px;--d:.8;font-size:20px;font-family:ui-monospace,Consolas,monospace">Source: METR<span class="pj">. Dashed: author’s extension of METR’s fitted line.</span></p>`,
+  enter(s) {
+    this.st = { ap: 0, pts: s > 0 ? 1 : 0, proj: s >= 1 ? 1 : 0, projDraw: s > 1 ? 1 : 0, dom: s > 2 ? 1 : 0, trend: s > 2 ? 1 : 0, intl: 0 };
+    if (s === 2) { this.st.dom = 0; }
+  },
+  draw(t, dt) {
+    const s = this.s, st = this.st;
+    st.ap = eout(t / .8);
+    st.pts = chase(st.pts, 1, dt, 2.8);
+    st.proj = chase(st.proj, s >= 1 ? 1 : 0, dt, .3, 2);
+    st.projDraw = chase(st.projDraw, s >= 1 ? 1 : 0, dt, 1.4, 2);
+    st.dom = chase(st.dom, s >= 2 ? 1 : 0, dt, 1.4, 1.2);
+    st.trend = chase(st.trend, s >= 2 && st.dom > .6 ? 1 : 0, dt, 1.6, 2);
+    st.intl = chase(st.intl, s >= 3 ? 1 : 0, dt, 2.2, 2);
+    this.el.querySelector('.pj').style.opacity = st.proj * (1 - st.dom);
+    drawChart(st, t);
+  }
+},
+
+// 9 ---------------------------------------------------------------- exponential vs recursive (connective, interactive)
+{
+  title: 'Exponential vs. recursive',
+  steps: 1,
+  notes: [
+    `What does that shape mean? In an exponential, every doubling takes the same time.`,
+    `In recursive self-improvement, each generation helps build the next one faster, so the doubling time itself shrinks, and the doublings pile up. This is the feedback-loop mechanism, not a forecast. Researchers did not agree on speed. [Drag the slider: at 0% it is an ordinary exponential.]`],
+  html: `
+  <div class="b r eyebrow" style="left:1260px;top:110px">(1) speed: the shape of the curve</div>
+  <h2 class="b r h2s" style="left:1260px;top:156px;width:580px;--d:.1">What if each generation speeds up the next?</h2>
+  <p class="b r body" style="left:1260px;top:390px;width:580px;--d:.3"><span class="w">Exponential:</span> every doubling takes the same time.</p>
+  <p class="b r body" data-s="1" style="left:1260px;top:500px;width:580px"><span class="c">Recursive:</span> each generation helps build the next one faster, so the doubling time itself shrinks.</p>
+  <div class="b r ui" style="left:1260px;top:720px;width:560px;--d:.5">
+    <div class="small" style="margin-bottom:14px;color:rgba(255,255,255,.62)">each doubling is faster than the last by</div>
+    <input type="range" class="slider" min="0" max="40" step="1" value="0" aria-label="how much faster each doubling is">
+    <div class="g" style="font-size:44px;font-weight:500;margin-top:14px"><span class="kv">0</span>%</div>
+  </div>
+  <p class="b r small" style="left:1260px;top:960px;width:580px;--d:.8;font-size:20px">An illustration of the feedback-loop mechanism, not a forecast.</p>`,
+  init() {
+    const el = this.el.querySelector('.slider');
+    this.sl = el; this.kv = this.el.querySelector('.kv');
+    el.addEventListener('input', () => { this.user = true; this.kt = +el.value / 100; });
+    el.addEventListener('pointerup', () => el.blur());
+    el.addEventListener('change', () => el.blur());
+  },
+  enter(s) { this.user = false; this.k = s >= 1 ? .25 : 0; this.kt = this.k; this.tc = 0; },
+  onStep(s) { if (!this.user) this.kt = s >= 1 ? .25 : 0; },
+  draw(t, dt) {
+    const s = this.s, ap = eout(t / .8);
+    this.k += (this.kt - this.k) * (1 - Math.exp(-dt * 2.2));
+    if (document.activeElement !== this.sl) this.sl.value = Math.round(this.k * 100);
+    this.kv.textContent = Math.round(this.k * 100);
+    const k = this.k, TM = 8, VM = 40;
+    const X0 = 150, X1 = 1130, Y0 = 720, Y1 = 160;
+    const X = u => X0 + u / TM * (X1 - X0), Y = v => Y0 - Math.min(v, VM * 1.25) / VM * (Y0 - Y1);
+    // doubling clock: doubling n ends at T_n = sum (1-k)^i
+    const Tn = []; let acc = 0;
+    for (let n = 0; n < 60; n++) { acc += Math.pow(1 - k, n); Tn.push(acc); }
+    const Tstar = k > .005 ? 1 / k : Infinity;
+    const val = u => {
+      if (k <= .005) return Math.pow(2, u);
+      if (u >= Tstar) return Infinity;
+      let n = 0, prev = 0; while (n < 59 && Tn[n] <= u) { prev = Tn[n]; n++; }
+      return Math.pow(2, n + (u - prev) / Math.pow(1 - k, n));
+    };
+    // sweep the clock
+    this.tc += dt * 1.15; if (this.tc > TM + 2.4) this.tc = 0;
+    const tc = Math.min(this.tc, TM);
+    line(X0, Y0, X1 + 30, Y0, WHITE, .25 * ap); line(X0, Y0, X0, Y1 - 40, WHITE, .25 * ap);
+    label('time', X1 + 30, Y0 + 28, { size: 22, a: .45 * ap, align: 'right' });
+    ctx.save(); ctx.translate(X0 - 28, Y1 - 40); ctx.rotate(-Math.PI / 2); label('capability', 0, 0, { size: 22, a: .45 * ap, align: 'right' }); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(X0 - 10, Y1 - 50, X1 - X0 + 60, Y0 - Y1 + 56); ctx.clip();
+    ctx.beginPath(); for (let u = 0; u <= tc; u += .01) { const x = X(u), y = Y(Math.pow(2, u)); u ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = rgba(WHITE, .7 * ap); ctx.lineWidth = 4; ctx.stroke();
+    const ra = ap * (s >= 1 ? eout((t - (s === 1 ? this.ts : -9)) / .8) : (this.user ? 1 : 0));
+    if (ra > .01 && k > .005) {
+      let pu = 0, pv = 1;
+      for (let u = .01; u <= tc + 1e-9; u += .01) {
+        const v = val(u);
+        if (!isFinite(v)) { line(X(pu), Y(pv), X(Tstar), Y1 - 60, heat(1), ra, 5); break; }
+        ctx.strokeStyle = rgba(heat(.45 + .55 * clamp(Math.log2(v) / 6)), ra); ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(X(pu), Y(pv)); ctx.lineTo(X(u), Y(v)); ctx.stroke(); pu = u; pv = v;
+      }
+    }
+    ctx.restore();
+    if (ra > .01 && k > .005 && Tstar < TM) {
+      const a = ra * clamp((tc - Tstar + .3) / .3);
+      line(X(Tstar), Y0, X(Tstar), Y1 - 40, CORAL, .45 * a, 2, [6, 8]);
+      glow(X(Tstar), Y1 - 40, 160, GOLD, .3 * a);
+      label('the doublings pile up here', X(Tstar), Y1 - 68, { size: 22, a: .85 * a, c: CORAL, align: 'center' });
+    }
+    if (Math.pow(2, tc) < VM * 1.15) glow(X(tc), Y(Math.pow(2, tc)), 30, WHITE, .25 * ap);
+    // doubling rows
+    const R1 = 815, R2 = 905;
+    label('doublings, exponential', X0, R1 - 32, { size: 20, a: .5 * ap });
+    line(X0, R1, X1, R1, WHITE, .07 * ap, 1);
+    for (let n = 1; n <= TM; n++) if (tc >= n) { const q = eback((tc - n) / .08); sq(X(n), R1, 16 * q, WHITE, .85 * ap); }
+    if (ra > .01) {
+      label('doublings, recursive', X0, R2 - 32, { size: 20, a: .75 * ra, c: CORAL });
+      line(X0, R2, X1, R2, WHITE, .07 * ra, 1);
+      for (let n = 0; n < 60; n++) {
+        const u = Tn[n]; if (u > tc || u > TM) break;
+        const gap = n < 59 ? X(Tn[n + 1]) - X(u) : 0, s2 = Math.max(1.5, Math.min(16, gap * .8));
+        sq(X(u), R2, s2 * eback((tc - u) / .06), heat(.55 + .02 * n), ra);
+      }
+    }
+  }
+},
+
+// 10 --------------------------------------------------------------- the jagged frontier  [his slides 9 and 10]
+{
+  title: 'The jagged frontier',
+  steps: 2,
+  notes: [
+    `AI progress is jagged. Against a human baseline, AI is far ahead in some directions, like math and cyber, and behind in others, like sewing or poetry.`,
+    `Mathematics: Navier–Stokes, the Riemann hypothesis. [your point]`,
+    `Why does AI R&D move fastest? Verifiable domains: coding, cyber, mathematics. You can automatically check whether code works; it runs or it doesn’t. So AIs can be trained and tested on this much more easily, while success in music, literature or art is largely subjective.`],
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:110px">where AI is ahead, and where it isn’t</div>
+  <h2 class="b r h2" style="left:120px;top:156px;width:640px;--d:.1">The jagged frontier</h2>
+  <div class="b r bl hot" data-s="1" style="left:120px;top:400px;width:560px">Mathematics:<span class="sub" style="font-size:32px;color:#fff;margin-top:12px">Navier–Stokes</span><span class="sub" style="font-size:32px;color:#fff;margin-top:6px">Riemann hypothesis</span></div>
+  <div class="b r bl hot" data-s="2" style="left:120px;top:660px;width:560px">“Verifiable domains”<span class="sub" style="font-size:32px;color:#fff;margin-top:12px">Coding, cyber, mathematics</span><span class="sub">You can automatically check whether code works; it runs or it doesn’t.</span></div>`,
+  // his radar, read off the slide (pixel coordinates in his image; centre 940,598; human circle r = 281)
+  PTS: [[786, 268], [942, 528], [1126, 300], [1070, 490], [1728, 388], [1036, 658], [1108, 890], [980, 746], [878, 1042], [881, 700], [755, 744], [845, 623], [420, 322], [814, 448]],
+  draw(t) {
+    const s = this.s, ap = eout(t / .8), SCL = .78, OX = 1180, OY = 585;
+    const M = ([x, y], k = 1) => [OX + (x - 940) * SCL * k, OY + (y - 598) * SCL * k];
+    const R = 281 * SCL;
+    // human circle
+    const cp = eout((t - .2) / 1.2);
+    ctx.lineWidth = 5; ctx.strokeStyle = rgba(COOL, .95 * ap);
+    ctx.beginPath(); ctx.arc(OX, OY, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cp); ctx.stroke();
+    // AI star grows out of the centre, vertex by vertex
+    const pts = this.PTS.map((p, i) => {
+      const q = eout((t - .9 - (i % 2 ? 0 : .08 * i)) / 1.3), [x, y] = M(p);
+      return [mix(OX, x, q), mix(OY, y, q)];
+    });
+    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    ctx.fillStyle = rgba(CORAL, .2 * ap); ctx.fill();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 4.5; ctx.strokeStyle = rgba(CORAL, .95 * ap); ctx.stroke();
+    // highlight spikes
+    const spike = (i, a) => {
+      if (a <= .01) return;
+      const [x, y] = pts[i], [ax, ay] = pts[(i + 13) % 14], [bx, by] = pts[(i + 1) % 14];
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(x, y); ctx.lineTo(bx, by);
+      ctx.strokeStyle = rgba(GOLD, a); ctx.lineWidth = 7; ctx.stroke();
+      const ph = (t * .6) % 1; glow(mix(OX, x, ph), mix(OY, y, ph), 50, GOLD, .5 * a);
+      glow(x, y, 80, GOLD, (.35 + .15 * Math.sin(t * 3)) * a);
+    };
+    const hA = s >= 1 ? eout((t - (s === 1 ? this.ts : -9)) / .7) : 0, hB = s >= 2 ? eout((t - (s === 2 ? this.ts : -9)) / .7) : 0;
+    spike(4, Math.max(hA, hB) * ap); spike(12, hB * ap);
+    // labels (his)
+    const la = ap * clamp((t - 1.8) / .6);
+    const lab = (txt, from, to, at, align) => {
+      const [fx, fy] = M(from), [tx, ty] = M(to), [lx, ly] = M(at);
+      if (from !== to) { line(fx, fy, tx, ty, WHITE, .4 * la, 1.5); sq(fx, fy, 10, WHITE, .9 * la, .5); }
+      label(txt, lx, ly, { size: 34, a: .9 * la, align });
+    };
+    lab('Poetry', [942, 528], [952, 255], [952, 212], 'center');
+    lab('Sewing', [1036, 658], [1315, 785], [1300, 818], 'left');
+    lab('Creativity', [755, 744], [570, 823], [600, 856], 'right');
+    lab('Cyber', [420, 322], [420, 322], [400, 290], 'right');
+    lab('Math', [1728, 388], [1728, 388], [1700, 330], 'left');
+    // legend
+    line(1640, 150, 1690, 150, COOL, ap, 5); label('Humans', 1706, 150, { size: 26, a: .8 * ap });
+    line(1640, 194, 1690, 194, CORAL, ap, 5); label('AI', 1706, 194, { size: 26, a: .8 * ap });
+  }
+},
+
+// 11 --------------------------------------------------------------- recommendations  [his slide 11]
+{
+  title: 'Recommendations (from interviewees)',
+  steps: 2,
+  notes: [
+    `Interviewees were split on red lines and thresholds. The more precisely you define a threshold, the easier it is to enforce, but the worse it captures a risk that is inherently uncertain. But practically everyone agreed on visibility: how much the U.S. government and the public know about AI developments, especially given they might be kept internal. Mandatory reporting, government access to internal-only deployments, public hearings with the people who see these systems months before the public, and tracking AI progress.`,
+    `Capacity: the government’s ability to forecast AI capabilities and build safeguards amid rapid AI progress. One particularly useful capacity is the science of AI treaty verification: the U.S. cannot credibly propose, enter or enforce any international agreement without it.`,
+    `And build brakes, even if we never use them. [Press B to pull the brake.]`],
+  html: `
+  <div class="b r eyebrow" style="left:120px;top:96px">what to do</div>
+  <h2 class="b r h2" style="left:120px;top:142px;width:1700px;--d:.1">Recommendations <span style="color:rgba(255,255,255,.45);font-weight:400">(from interviewees)</span></h2>
+  <div class="b r" style="left:120px;top:560px;width:520px;--d:.4"><div class="cool" style="font-size:64px;font-weight:500;letter-spacing:-.02em">Visibility</div><p class="body" style="margin:14px 0 18px;font-size:26px">How much the U.S. government and general public know about AI developments, especially given these might be kept internal.</p>
+    <span class="chip">mandatory reporting</span><span class="chip">access to internal-only deployments</span><span class="chip">public hearings</span><span class="chip">tracking AI progress</span></div>
+  <div class="b r" data-s="1" style="left:700px;top:560px;width:520px"><div class="cool" style="font-size:64px;font-weight:500;letter-spacing:-.02em">Capacity</div><p class="body" style="margin:14px 0 18px;font-size:26px">The government’s ability to forecast AI capabilities and build safeguards amid rapid AI progress.</p>
+    <span class="chip">AI treaty verification</span></div>
+  <div class="b r" data-s="2" style="left:1280px;top:560px;width:540px"><div class="c" style="font-size:64px;font-weight:500;letter-spacing:-.02em;line-height:1.05">Build brakes,</div><p class="h3" style="margin:10px 0 22px">even if we never use them.</p>
+    <span class="btn ui brakebtn" role="button">pull the brake &nbsp;<span style="opacity:.6">B</span></span></div>`,
+  init() {
+    this.bb = this.el.querySelector('.brakebtn');
+    this.bb.addEventListener('click', e => { e.stopPropagation(); this.toggle(); });
+  },
+  toggle() { if (this.s < 2) return; this.brake = !this.brake; this.bb.classList.toggle('on', this.brake); this.bb.firstChild.textContent = this.brake ? 'release the brake  ' : 'pull the brake  '; },
+  enter() { this.brake = false; this.bb.classList.remove('on'); this.bb.firstChild.textContent = 'pull the brake  '; this.bk = 0; this.tc = 0; },
+  onStep(s) { if (s < 2 && this.brake) this.toggle(); },
+  key(k) { if (k === 'b') { this.toggle(); return true; } },
+  draw(t, dt) {
+    const s = this.s, ap = eout(t / .8), y = 440;
+    // visibility: a lens sweeping across what is otherwise hidden
+    const a1 = eout((t - .6) / .8) * ap;
+    const vx = 150 + (5 + 4.6 * Math.sin(t * .6)) * 46;
+    ctx.fillStyle = rgba([12, 12, 12], .9 * a1); rr(120, y - 70, 520, 140, 18); ctx.fill();
+    for (let i = 0; i < 11; i++) {
+      const x = 150 + i * 46, d = Math.abs(x - vx), inside = d < 76;
+      sq(x, y + 10 * Math.sin(t * 1.4 + i), 28, heat(.5 + .3 * hash(i)), (inside ? 1 : .08) * a1);
+    }
+    ctx.lineWidth = 3; ctx.strokeStyle = rgba(COOL, .95 * a1); rr(vx - 86, y - 52, 172, 104, 18); ctx.stroke();
+    // capacity: institutions building up to keep pace with a rising curve
+    const a2 = s >= 1 ? eout((t - (s === 1 ? this.ts : -9) - .3) / .8) * ap : 0;
+    if (a2 > .01) {
+      const x0 = 720, base = y + 70, cyc = t % 7, fa = 1 - ease((cyc - 6.3) / .7);
+      const hc = j => 8 * Math.pow(1.32, j);
+      ctx.beginPath(); for (let j = 0; j <= 11; j++) ctx.lineTo(x0 + j * 42, base - hc(j));
+      ctx.strokeStyle = rgba(heat(.7), .85 * a2); ctx.lineWidth = 3; ctx.stroke();
+      for (let j = 0; j <= 11; j++) {
+        const m = Math.floor(hc(j) / 12), pr = clamp((cyc - .4 - j * .2) / 2.4), cnt = Math.round(m * eout(pr));
+        for (let k = 0; k < cnt; k++) sq(x0 + j * 42, base - 6 - k * 12, 9, COOL, .9 * a2 * fa);
+      }
+    }
+    // brakes: a curve that runs away, and a brake that can bend it
+    const a3 = s >= 2 ? eout((t - (s === 2 ? this.ts : -9) - .3) / .8) * ap : 0;
+    if (a3 > .01) {
+      const X0 = 1290, X1 = 1800, B = y + 80, TOP = y - 120;
+      this.bk = chase(this.bk, this.brake ? 1 : 0, dt, .6, .6);
+      this.tc += dt / 5; if (this.tc > 1.35) this.tc = 0;
+      const u1 = Math.min(this.tc, 1), ub = .45;
+      const f = u => {                 // runaway curve; with the brake it bends over after ub
+        const free = 1 / (1 - .93 * u) - 1;
+        if (u < ub) return free;
+        const f0 = 1 / (1 - .93 * ub) - 1, slope = .93 / (1 - .93 * ub) ** 2;
+        return mix(free, f0 + slope * .35 * (u - ub), this.bk);
+      };
+      const Xp = u => mix(X0, X1, u), Yp = v => B - Math.min(v, 14) / 14 * (B - TOP);
+      line(X0, B, X1, B, WHITE, .2 * a3); line(X0, B, X0, TOP - 10, WHITE, .2 * a3);
+      ctx.save(); ctx.beginPath(); ctx.rect(X0 - 5, TOP - 30, X1 - X0 + 30, B - TOP + 34); ctx.clip();
+      ctx.beginPath(); for (let u = 0; u <= u1; u += .005) { const xx = Xp(u), yy = Yp(f(u)); u ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+      ctx.strokeStyle = rgba(heat(.75), a3); ctx.lineWidth = 4; ctx.stroke();
+      if (this.bk > .01) {             // where it would have gone
+        ctx.beginPath(); for (let u = ub; u <= u1; u += .005) { const xx = Xp(u), yy = Yp(1 / (1 - .93 * u) - 1); u === ub ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy); }
+        ctx.setLineDash([6, 8]); ctx.strokeStyle = rgba(heat(.75), .3 * this.bk * a3); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.restore();
+      // the brake itself: always there, engaged or not
+      const bx = Xp(ub), on = this.bk;
+      line(bx, B + 10, bx, TOP - 10, COOL, (.25 + .55 * on) * a3, 2, on > .5 ? [] : [5, 7]);
+      sq(bx, B + 34, 26, COOL, (.5 + .5 * on) * a3);
+      if (on > .5) glow(bx, B + 34, 60, COOL, .4 * on * a3);
+      label(on > .5 ? 'brake engaged' : 'brake: built, not used', bx + 24, B + 34, { size: 20, a: .6 * a3, c: COOL });
+      label('illustrative', X1, TOP - 20, { size: 18, a: .35 * a3, align: 'right' });
+    }
+  }
+},
+
+// 12 --------------------------------------------------------------- the chart, again  [his slides 12 and 13]
+{
+  title: 'METR’s Time Horizon Benchmark (again)',
+  steps: 1,
+  notes: [`Back to the chart.`, `[Your Avengers: Endgame point.] The first point on this chart is GPT-2, in 2019.`],
+  html: `
+  <h2 class="b r h2s" style="left:120px;top:114px;width:1500px;--d:.05">METR’s Time Horizon Benchmark</h2>
+  <p class="b r small" style="left:230px;top:990px;width:1500px;--d:.5;font-size:20px;font-family:ui-monospace,Consolas,monospace">Source: METR</p>`,
+  enter() { this.st = { ap: 0, pts: 1, proj: 0, projDraw: 0, dom: 1, trend: 1, intl: 1 }; this.av = 0; },
+  draw(t, dt) {
+    this.st.ap = eout(t / .6);
+    const { X, Y } = drawChart(this.st, t);
+    this.av = chase(this.av, this.s >= 1 ? 1 : 0, dt, .9, 3);
+    const a = this.av;
+    if (a > .01) {
+      // a typographic stand-in for the film poster on his slide, and his arrow down to 2019
+      const cx = 520, cy = 470, w = 290, h = 400, k = eback(a);
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(.8 + .2 * k, .8 + .2 * k); ctx.rotate(-.03);
+      const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, rgba([58, 40, 92], a)); g.addColorStop(1, rgba([20, 18, 34], a));
+      ctx.fillStyle = g; rr(-w / 2, -h / 2, w, h, 14); ctx.fill();
+      ctx.strokeStyle = rgba(WHITE, .25 * a); ctx.lineWidth = 2; rr(-w / 2, -h / 2, w, h, 14); ctx.stroke();
+      label('AVENGERS', 0, 90, { size: 40, weight: 700, a: .95 * a, align: 'center' });
+      label('ENDGAME', 0, 132, { size: 26, weight: 500, a: .7 * a, align: 'center' });
+      ctx.restore();
+      const p = eout((a - .3) / .7);
+      const ax = X(2019.12) + 8, ay = Y(0) - 14;
+      const pt = u => bez([cx - 150, cy + 60], [cx - 330, cy + 120], [ax - 60, ay - 260], [ax, ay], u);
+      ctx.beginPath(); for (let j = 0; j <= 40 * p; j++) { const [x, y] = pt(j / 40); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = rgba(CORAL, a); ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+      if (p > .97) { const [x1, y1] = pt(.94); head(ax, ay, Math.atan2(ay - y1, ax - x1), 46, CORAL, a); glow(X(2019.12), Y(0), 80, CORAL, .4 * a); }
+    }
+  }
+},
+
+// 13 --------------------------------------------------------------- close  [his slide 14]
+{
+  title: 'Close',
+  steps: 3,
+  notes: [
+    `To close. RSI is poorly understood.`,
+    `RSI is now the top goal of the leading AI companies.`,
+    `RSI is an urgent and severe risk: that is what 20 of the 25 researchers I interviewed told me.`,
+    `And RSI could kick off behind closed doors. The researchers closest to this technology typically do not debate whether recursive AI improvement is possible; they debate timelines, speed, mechanisms, and what to do. That consensus has not yet reached Washington. Thank you. I’m at severin@theaipn.org, and everything is at severinfield.com/rsi.`],
+  html: `
+  <div class="b r bl" style="left:1000px;top:200px;width:820px;--d:.4">RSI is poorly understood</div>
+  <div class="b r bl" data-s="1" style="left:1000px;top:300px;width:820px">RSI is now the top goal</div>
+  <div class="b r bl" data-s="2" style="left:1000px;top:400px;width:820px">RSI is an urgent and severe risk</div>
+  <div class="b r bl hot" data-s="3" style="left:1000px;top:500px;width:820px;color:#ff6b6b">RSI could kick off behind closed doors</div>
+  <p class="b r" style="left:1000px;top:760px;width:820px;font-size:38px;line-height:1.5;--d:.9">severin@theaipn.org<br><span class="g">severinfield.com/rsi</span></p>`,
+  enter() { this.c = 0; },
+  draw(t, dt) {
+    // after his closing ring: 36 spokes; a marker laps the ring, every lap faster than the last
+    const ap = eout(t / 1), cx = 500, cy = 540, R0 = 236, R1 = 400, NS = 36;
+    this.c += dt;
+    const T = 9, c = this.c % (T + 3), live = c < T;
+    const laps = live ? -Math.log(1 - c / (T + .001)) * 1.6 : 0;
+    const blaze = live ? clamp((laps - 4) / 3) : 1 - ease((c - T - .8) / 2.2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = rgba(WHITE, .14 * ap); ctx.beginPath(); ctx.arc(cx, cy, R0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R1, 0, Math.PI * 2); ctx.stroke();
+    const head0 = (laps % 1) * Math.PI * 2;
+    glow(cx, cy, R1 * 1.35, GOLD, .16 * blaze * ap);
+    for (let i = 0; i < NS; i++) {
+      const a = i / NS * Math.PI * 2;
+      const col = i / NS < .5 ? mixc(COOL, CORAL, i / NS * 2) : mixc(CORAL, GOLD, (i / NS - .5) * 2);
+      let d = (head0 - a) % (Math.PI * 2); if (d < 0) d += Math.PI * 2;
+      const lit = live ? Math.exp(-d * (1.2 + laps * .25)) : 0;
+      const k = Math.max(lit, blaze);
+      const x0 = cx + R0 * Math.cos(a), y0 = cy + R0 * Math.sin(a), x1 = cx + R1 * Math.cos(a), y1 = cy + R1 * Math.sin(a);
+      line(x0, y0, x1, y1, mixc(col, GOLD, blaze * .6), (.28 + .72 * k) * ap, 4 + 3 * k);
+      sq(x1, y1, 12 + 8 * k, mixc(col, GOLD, blaze * .6), ap, .5);
+    }
+    if (live) {
+      const x = cx + R1 * Math.cos(head0), y = cy + R1 * Math.sin(head0);
+      glow(x, y, 70, GOLD, .55 * ap); sqo(x, y, 40, GOLD, .9 * ap, 4, .5); sq(x, y, 16, WHITE, ap, .5);
+    }
+    glow(cx, cy, 120 + 120 * blaze, heat(.6 + .4 * blaze), .25 * ap); sq(cx, cy, 44 + 90 * blaze, heat(.5 + .5 * Math.max(blaze, Math.min(1, laps / 7))), ap);
+  }
+}
+];
+
+// ------------------------------------------------------------------ deck machinery
+const N = scenes.length;
+const slidesEl = document.getElementById('slides'), countEl = document.getElementById('count'), barEl = document.getElementById('bar');
+scenes.forEach((sc, i) => {
+  const el = document.createElement('section');
+  el.className = 'slide'; el.innerHTML = sc.html; el.setAttribute('aria-label', 'slide ' + (i + 1) + ': ' + sc.title);
+  slidesEl.append(el);
+  sc.el = el; sc.steps = sc.steps || 0; sc.t = 0; sc.s = 0; sc.ts = 0;
+  el.querySelectorAll('[data-go]').forEach(e => e.addEventListener('click', ev => { ev.stopPropagation(); show(i, +e.dataset.go); }));
+  if (sc.init) sc.init();
+});
+const pad = n => String(n).padStart(2, '0');
+const noteFor = (sc, s) => Array.isArray(sc.notes) ? (sc.notes[s] ?? sc.notes[sc.notes.length - 1]) : sc.notes || '';
+let cur = -1, prev = null;
+function updateDOM() {
+  scenes.forEach((sc, i) => {
+    const on = i === cur;
+    sc.el.classList.toggle('on', on);
+    if (!on) return;
+    sc.el.querySelectorAll('.r').forEach(e => {
+      const ds = e.dataset;
+      let vis = true;
+      if (ds.s != null) vis = sc.s >= +ds.s;
+      if (ds.o != null) vis = sc.s === +ds.o;
+      e.classList.toggle('in', vis);
+    });
+  });
+  const sc = scenes[cur];
+  countEl.textContent = pad(cur + 1) + ' / ' + pad(N);
+  barEl.style.width = ((cur + (sc.s + 1) / (sc.steps + 1)) / N * 100) + '%';
+  history.replaceState(null, '', '#' + (cur + 1) + (sc.s ? '.' + sc.s : ''));
+  updateNotes();
+}
+function show(i, s = 0) {
+  i = clamp(i | 0, 0, N - 1);
+  const sc = scenes[i];
+  s = clamp(s | 0, 0, sc.steps);
+  if (i !== cur) {
+    if (cur >= 0) prev = { sc: scenes[cur], k: 0 };
+    if (prev && prev.sc === sc) prev = null;
+    cur = i; sc.t = 0; sc.s = s; sc.ts = 0;
+    park(0);
+    if (sc.enter) sc.enter(s);
+  } else {
+    const ps = sc.s; if (s === ps) return;
+    sc.s = s; sc.ts = sc.t;
+    if (sc.onStep) sc.onStep(s, ps);
+  }
+  updateDOM();
+}
+function next() { const sc = scenes[cur]; if (sc.s < sc.steps) show(cur, sc.s + 1); else if (cur < N - 1) show(cur + 1, 0); }
+function back() { const sc = scenes[cur]; if (sc.s > 0) show(cur, sc.s - 1); else if (cur > 0) show(cur - 1, scenes[cur - 1].steps); }
+
+// ------------------------------------------------------------------ notes, presenter window, overview, help
+const notesEl = document.getElementById('notes'), helpEl = document.getElementById('help'), overEl = document.getElementById('over');
+let pw = null, t0 = Date.now();
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function nextLabel() {
+  const sc = scenes[cur];
+  if (sc.s < sc.steps) return 'next: build ' + (sc.s + 2) + ' of ' + (sc.steps + 1) + ' on this slide';
+  return cur < N - 1 ? 'next slide: ' + scenes[cur + 1].title : 'end of deck';
+}
+function updateNotes() {
+  const sc = scenes[cur], txt = noteFor(sc, sc.s);
+  notesEl.innerHTML = `<div class="nh">${pad(cur + 1)} · ${esc(sc.title)} · build ${sc.s + 1}/${sc.steps + 1}</div>${esc(txt)}<div style="margin-top:8px;font-size:14px;color:rgba(255,255,255,.4)">${esc(nextLabel())}</div>`;
+  if (pw && !pw.closed) {
+    const d = pw.document;
+    d.getElementById('pt').textContent = pad(cur + 1) + ' / ' + pad(N) + ' · ' + sc.title;
+    d.getElementById('pb').textContent = 'build ' + (sc.s + 1) + ' of ' + (sc.steps + 1);
+    d.getElementById('pn').textContent = txt;
+    d.getElementById('px').textContent = nextLabel();
+  }
+  overEl.querySelectorAll('.it').forEach((e, i) => e.classList.toggle('cur', i === cur));
+}
+function openPresenter() {
+  if (pw && !pw.closed) { pw.focus(); return; }
+  pw = window.open('', 'rsi-presenter', 'width=960,height=640');
+  if (!pw) { notesEl.classList.add('show'); return; }   // popup blocked: fall back to on-screen notes
+  pw.document.write(`<!DOCTYPE html><html><head><title>Presenter · When AI Builds Itself</title><style>
+    body{margin:0;background:#141414;color:#fff;font-family:Rubik,system-ui,'Segoe UI',sans-serif;padding:28px 34px}
+    #pt{font-size:22px;font-weight:500;color:#ffd166} #pb{font-size:15px;color:rgba(255,255,255,.45);margin-top:4px}
+    #pn{font-size:27px;line-height:1.5;margin-top:22px;white-space:pre-wrap} #px{font-size:17px;color:#9ab9d4;margin-top:26px}
+    #clk{position:fixed;right:30px;top:24px;font-size:34px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.75)}
+    .nav{position:fixed;left:34px;bottom:24px} button{font:500 17px Rubik,system-ui,sans-serif;background:#222;color:#fff;border:1px solid #444;border-radius:10px;padding:10px 20px;margin-right:10px;cursor:pointer}
+    </style></head><body><div id="clk">0:00</div><div id="pt"></div><div id="pb"></div><div id="pn"></div><div id="px"></div>
+    <div class="nav"><button id="bb">← back</button><button id="bn">next →</button><button id="br">reset timer</button></div></body></html>`);
+  pw.document.close();
+  pw.document.addEventListener('keydown', onKey);
+  pw.document.getElementById('bn').onclick = () => next();
+  pw.document.getElementById('bb').onclick = () => back();
+  pw.document.getElementById('br').onclick = () => { t0 = Date.now(); };
+  t0 = Date.now();
+  updateNotes();
+}
+setInterval(() => {
+  if (!pw || pw.closed) return;
+  const s = Math.floor((Date.now() - t0) / 1000), el = pw.document.getElementById('clk');
+  if (el) el.textContent = Math.floor(s / 60) + ':' + pad(s % 60);
+}, 500);
+overEl.querySelector('.grid').innerHTML = scenes.map((sc, i) => `<div class="it" data-i="${i}"><b>${pad(i + 1)}</b>${esc(sc.title)}</div>`).join('');
+overEl.querySelectorAll('.it').forEach(e => e.addEventListener('click', ev => { ev.stopPropagation(); overEl.classList.remove('show'); show(+e.dataset.i, 0); }));
+helpEl.addEventListener('click', e => { e.stopPropagation(); helpEl.classList.remove('show'); });
+notesEl.addEventListener('click', e => e.stopPropagation());
+
+// ------------------------------------------------------------------ rendering
+let SC = 1, gridX = 0, last = null;
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  const dpr = window.devicePixelRatio || 1;
+  const k = Math.min(s * dpr, 2.2);
+  cv.width = Math.max(1, Math.round(W * k)); cv.height = Math.max(1, Math.round(H * k));
+  SC = cv.width / W;
+}
+function drawGrid(dt) {
+  gridX += (-cur * 160 - gridX) * (1 - Math.exp(-dt * 2));
+  const off = ((gridX % 80) + 80) % 80;
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let x = off; x < W; x += 80) for (let y = 40; y < H; y += 80) ctx.fillRect(x - 1, y - 1, 2, 2);
+}
+function drawScene(sc, dt, alpha, scale) {
+  sc.t += dt;
+  SA = alpha; ctx.save(); ctx.globalAlpha = alpha;
+  ctx.translate(W / 2, H / 2); ctx.scale(scale, scale); ctx.translate(-W / 2, -H / 2);
+  sc.draw(sc.t, dt);
+  ctx.restore(); SA = 1; ctx.globalAlpha = 1;
+}
+function frame(now) {
+  const dt = last === null ? 0 : Math.min(.05, (now - last) / 1000);
+  last = now;
+  tick(dt);
+  requestAnimationFrame(frame);
+}
+function tick(dt) {
+  ctx.setTransform(SC, 0, 0, SC, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#1a1a1a'; ctx.fillRect(0, 0, W, H);
+  drawGrid(dt);
+  if (prev) {
+    prev.k += dt / .6;
+    if (prev.k >= 1) prev = null;
+    else drawScene(prev.sc, dt, 1 - ease(prev.k), 1 - .03 * ease(prev.k));
+  }
+  const sc = scenes[cur];
+  if (sc.frame) sc.frame(sc.t + dt, dt);
+  updatePool(dt);
+  drawScene(sc, dt, ease(sc.t / .7), 1 + .035 * (1 - eout(sc.t / 1.2)));
+  SA = 1; drawPool();
+}
+
+// ------------------------------------------------------------------ input
+function onKey(e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target && e.target.tagName === 'INPUT' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); e.shiftKey ? show(cur + 1, 0) : next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); e.shiftKey ? show(cur - 1, 0) : back(); }
+  else if (k === 'Home') show(0, 0);
+  else if (k === 'End') show(N - 1, 0);
+  else if (k === 'f' || k === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  }
+  else if (k === 'n' || k === 'N') notesEl.classList.toggle('show');
+  else if (k === 'p' || k === 'P') openPresenter();
+  else if (k === 'o' || k === 'O' || k === 'g') { overEl.classList.toggle('show'); helpEl.classList.remove('show'); }
+  else if (k === '?' || k === 'h' || k === 'H') { helpEl.classList.toggle('show'); overEl.classList.remove('show'); }
+  else if (k === 'Escape') { helpEl.classList.remove('show'); overEl.classList.remove('show'); notesEl.classList.remove('show'); }
+  else { const sc = scenes[cur]; if (sc.key) sc.key(k.toLowerCase()); }
+}
+addEventListener('keydown', onKey);
+let tx0 = 0, ty0 = 0, swiped = 0;
+addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = performance.now(); dx < 0 ? next() : back(); }
+}, { passive: true });
+addEventListener('click', e => {
+  if (performance.now() - swiped < 500 || e.target.closest('a, .ui, .ov')) return;
+  e.clientX < innerWidth * .25 ? back() : next();
+});
+let idleT;
+addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2200); });
+addEventListener('resize', fit);
+const parseHash = () => { const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/); return m ? [+m[1] - 1, +(m[2] || 0)] : null; };
+addEventListener('hashchange', () => { const h = parseHash(); if (h && (h[0] !== cur || h[1] !== scenes[cur].s)) show(h[0], h[1]); });
+
+fit();
+const h0 = parseHash();
+show(h0 ? h0[0] : 0, h0 ? h0[1] : 0);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { scenes.forEach(sc => { if (sc.terr) sc.terr = null; }); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
