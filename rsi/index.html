@@ -83,6 +83,17 @@
             color: rgba(255,255,255,0.5);
         }
 
+        .meta a {
+            font-weight: 400;
+            color: rgba(255,255,255,0.8);
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .meta a:hover {
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+
         .contact {
             margin-top: 48px;
             text-align: center;
@@ -107,21 +118,21 @@
     <main>
         <ul>
             <li>
-                <a href="../china_memo.pdf" target="_blank">How Beijing Thinks About RSI</a>
-                <span class="meta">memo, October 2026 <span id="memo-age"></span></span>
-            </li>
-            <li>
                 <a href="https://blog.peterwildeford.com/p/interviewing-25-ai-researchers-about" target="_blank">Interviewing 25 AI researchers about recursive self-improvement</a>
-                <span class="meta">blog post, July 2026, summarizing my 2025 study</span>
+                <span class="meta">blog post, July 2026, summarizing my 2025 study &middot; <a href="brief/">policy brief</a></span>
             </li>
             <li>
                 <a href="https://www.youtube.com/watch?v=1NHPDzpfR6Y" target="_blank">Recursive Self-Improvement Has Started</a>
                 <span class="meta">Dwarkesh Patel</span>
             </li>
+            <li>
+                <a href="../china_memo.pdf" target="_blank">How Beijing Thinks About RSI</a>
+                <span class="meta">memo, October 2026 <span id="memo-age"></span></span>
+            </li>
         </ul>
     </main>
 
-    <p class="contact"><a href="mailto:severin@theaipn.org">severin@theaipn.org</a></p>
+    <p class="contact"><a href="../">severinfield.com</a> &middot; <a href="mailto:severin@theaipn.org">severin@theaipn.org</a></p>
 
     <script>
         // One square splits until it fills an N x N grid. The grid then fuses into
