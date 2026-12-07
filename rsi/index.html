@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>on the foothills of RSI</title>
+    <title>Recursive Self-Improvement</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,35 +25,103 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
-            padding: 40px 20px;
+            padding: 12vh 20px 64px;
             text-align: center;
         }
 
         canvas {
             display: block;
-            width: min(320px, 76vw, 50vh);
+            width: min(300px, 70vw, 40vh);
             aspect-ratio: 1;
-            margin-bottom: 48px;
+            margin-bottom: 40px;
         }
 
         h1 {
-            font-size: 1.6rem;
+            font-size: 1.8rem;
             font-weight: 500;
             line-height: 1.3;
         }
 
-        p {
-            margin-top: 10px;
+        main {
+            width: 100%;
+            max-width: 560px;
+            margin-top: 64px;
+            text-align: left;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            padding: 16px 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        li:last-child {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        li a {
+            font-weight: 500;
+        }
+
+        a:hover {
+            color: #ff6b6b;
+        }
+
+        .meta {
+            display: block;
+            margin-top: 2px;
+            font-size: 0.9rem;
             color: rgba(255,255,255,0.5);
+        }
+
+        .contact {
+            margin-top: 48px;
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .contact a {
+            color: rgba(255,255,255,0.85);
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .contact a:hover {
+            color: #ff6b6b;
+            border-color: #ff6b6b;
         }
     </style>
 </head>
 <body>
     <canvas id="squares" aria-hidden="true"></canvas>
-    <h1>on the foothills of RSI</h1>
-    <p>coming soon</p>
+    <h1>Recursive Self-Improvement</h1>
+
+    <main>
+        <ul>
+            <li>
+                <a href="../china_memo.pdf" target="_blank">How Beijing Thinks About RSI</a>
+                <span class="meta">memo, October 2026 <span id="memo-age"></span></span>
+            </li>
+            <li>
+                <a href="https://blog.peterwildeford.com/p/interviewing-25-ai-researchers-about" target="_blank">Interviewing 25 AI researchers about recursive self-improvement</a>
+                <span class="meta">blog post, July 2026, summarizing my 2025 study</span>
+            </li>
+            <li>
+                <a href="https://www.youtube.com/watch?v=1NHPDzpfR6Y" target="_blank">Recursive Self-Improvement Has Started</a>
+                <span class="meta">Dwarkesh Patel</span>
+            </li>
+        </ul>
+    </main>
+
+    <p class="contact"><a href="mailto:severin@theaipn.org">severin@theaipn.org</a></p>
 
     <script>
         // One square splits until it fills an N x N grid. The grid then fuses into
@@ -210,6 +278,16 @@
             requestAnimationFrame(frame);
         }
         window.addEventListener('resize', resize);
+
+        // Say how old the memo is, so the flag stays honest as time passes
+        (() => {
+            const written = new Date(2026, 9, 18);
+            const months = Math.round((Date.now() - written) / (30.44 * 864e5));
+            if (months >= 1) {
+                document.getElementById('memo-age').textContent =
+                    months === 1 ? '(1 month old)' : `(${months} months old)`;
+            }
+        })();
     </script>
 </body>
 </html>
